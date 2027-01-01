@@ -1,0 +1,311 @@
+// The city search: Enter, the arrow keys, a slow ?city= link, the length of the name, and the house button.
+// city-search.js finds its elements when it loads, so each test puts the page's elements in first and
+// loads the files again (vi.resetModules).
+
+import fs from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+// The parts of index.html that the search, the place name, the place and the weather use.
+const PAGE_HTML = `
+  <canvas id="background"></canvas>
+  <div id="place-area">
+    <button id="place" type="button">
+      <canvas id="place-pixels"></canvas>
+      <canvas id="place-search-icon"></canvas>
+      <span id="place-text"></span>
+    </button>
+    <button id="place-home" type="button" hidden><canvas id="place-home-icon"></canvas></button>
+    <form id="city-search" hidden>
+      <input id="city-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-choices">
+      <ul id="city-choices" role="listbox"></ul>
+      <span id="city-message" role="status"></span>
+    </form>
+  </div>
+  <div id="weather-widget" hidden>
+    <canvas id="weather-icon"></canvas>
+    <canvas id="weather-pixels"></canvas>
+    <span id="weather-text"></span>
+  </div>`;
+
+const CITIES = {
+  paris: {
+    name: "Paris",
+    country: "France",
+    latitude: 48.85,
+    longitude: 2.35,
+    timezone: "Europe/Paris",
+    population: 2138551,
+  },
+  tokyo: {
+    name: "Tokyo",
+    country: "Japan",
+    latitude: 35.69,
+    longitude: 139.69,
+    timezone: "Asia/Tokyo",
+    population: 9733276,
+  },
+  sydney: {
+    name: "Sydney",
+    country: "Australia",
+    latitude: -33.87,
+    longitude: 151.21,
+    timezone: "Australia/Sydney",
+    population: 4627345,
+  },
+  bergen: {
+    name: "Bergen",
+    country: "Norway",
+    country_code: "NO",
+    latitude: 60.39,
+    longitude: 5.32,
+    timezone: "Europe/Oslo",
+    population: 285911,
+  },
+};
+
+// A fetch for the city search, BigDataCloud and the weather. slowNames holds the names whose answer
+// waits until the test calls answer(name).
+function makeFakeFetch(slowNames = []) {
+  const waitingAnswers = {};
+  const fakeFetch = vi.fn(async (address) => {
+    const url = new URL(address);
+    if (url.hostname === "geocoding-api.open-meteo.com") {
+      const name = url.searchParams.get("name").toLowerCase();
+      if (name === "offline") {
+        throw new TypeError("Failed to fetch");
+      }
+      if (slowNames.includes(name)) {
+        await new Promise((resolve) => {
+          waitingAnswers[name] = resolve;
+        });
+      }
+      const results = Object.hasOwn(CITIES, name) ? [CITIES[name]] : [];
+      return { ok: true, json: async () => ({ results }) };
+    }
+    if (url.hostname === "api.bigdatacloud.net") {
+      return {
+        ok: true,
+        json: async () => ({ city: "Bergen", countryName: "Norway", countryCode: "NO" }),
+      };
+    }
+    if (url.hostname === "api.open-meteo.com") {
+      return {
+        ok: true,
+        json: async () => ({ current: { temperature_2m: 10, weather_code: 0, wind_speed_10m: 5 } }),
+      };
+    }
+    return { ok: false, status: 503, json: async () => ({}) };
+  });
+  fakeFetch.answer = (name) => waitingAnswers[name]();
+  return fakeFetch;
+}
+
+// Loads the search on a fresh page. Returns the place the page shows (see place.js).
+async function loadSearch(fakeFetch) {
+  vi.stubGlobal("fetch", fakeFetch);
+  vi.resetModules();
+  document.body.innerHTML = PAGE_HTML;
+  await import("../src/ui/city-search.js");
+  return await import("../src/place/place.js");
+}
+
+const input = () => document.getElementById("city-input");
+
+// Types a name in the search box, like a visitor.
+function type(name) {
+  input().value = name;
+  input().dispatchEvent(new Event("input"));
+}
+
+function pressEnter() {
+  document.getElementById("city-search").dispatchEvent(new Event("submit", { cancelable: true }));
+}
+
+afterEach(async () => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+  const { setTestValue } = await import("../src/core/test-values.js");
+  setTestValue("city", null);
+});
+
+describe("Enter in the search", () => {
+  it("shows the city for the text in the box now, not the list of an older text", async () => {
+    const { place } = await loadSearch(makeFakeFetch());
+    type("Paris");
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices button").length).toBe(1),
+    );
+    // Enter right after typing, before the list for Tokyo comes.
+    input().value = "Tokyo";
+    pressEnter();
+    await vi.waitFor(() => expect(place.name).toBe("Tokyo, Japan"));
+  });
+
+  it("picks no city when the text changes while the list for Enter is on its way", async () => {
+    const fakeFetch = makeFakeFetch(["tokyo"]);
+    const { place } = await loadSearch(fakeFetch);
+    const startName = place.name;
+    type("Tokyo");
+    pressEnter();
+    // The visitor types on before the slow answer for Tokyo comes, and the list for Paris shows.
+    type("Paris");
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices button").length).toBe(1),
+    );
+    fakeFetch.answer("tokyo");
+    // Lets the late answer for Tokyo arrive, and Enter go on.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(place.name).toBe(startName);
+  });
+
+  it("asks for more letters when the name is too short", async () => {
+    await loadSearch(makeFakeFetch());
+    type("P");
+    pressEnter();
+    expect(document.getElementById("city-message").textContent).toBe("Type at least 2 letters.");
+  });
+});
+
+describe("Escape in the search", () => {
+  it("closes the search also from a city in the list", async () => {
+    await loadSearch(makeFakeFetch());
+    document.getElementById("place").click();
+    type("Paris");
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices button").length).toBe(1),
+    );
+    const cityButton = document.querySelector("#city-choices button");
+    cityButton.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(document.getElementById("city-search").hidden).toBe(true);
+  });
+});
+
+describe("the arrow keys in the search", () => {
+  // A screen reader follows aria-activedescendant on the text box to the marked city.
+  it("tell a screen reader which city is marked, and Enter shows it", async () => {
+    const { place } = await loadSearch(makeFakeFetch());
+    document.getElementById("place").click();
+    type("Paris");
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(1),
+    );
+    expect(input().getAttribute("aria-expanded")).toBe("true");
+    expect(input().hasAttribute("aria-activedescendant")).toBe(false);
+
+    input().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    const option = document.querySelector("#city-choices [role=option]");
+    expect(input().getAttribute("aria-activedescendant")).toBe(option.id);
+    expect(option.getAttribute("aria-selected")).toBe("true");
+
+    pressEnter();
+    await vi.waitFor(() => expect(place.name).toBe("Paris, France"));
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+  });
+});
+
+describe("the list in the search", () => {
+  it("closes when no city is found", async () => {
+    await loadSearch(makeFakeFetch());
+    type("Paris");
+    await vi.waitFor(() => expect(input().getAttribute("aria-expanded")).toBe("true"));
+    type("Zzzz");
+    await vi.waitFor(() =>
+      expect(document.getElementById("city-message").textContent).toBe(
+        "No city found. Check the spelling.",
+      ),
+    );
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(0);
+  });
+
+  it("goes when a search fails, so nothing picks a city of the older text", async () => {
+    await loadSearch(makeFakeFetch());
+    type("Paris");
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(1),
+    );
+    type("Offline");
+    await vi.waitFor(() =>
+      expect(document.getElementById("city-message").textContent).toMatch(/Could not search/),
+    );
+    expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(0);
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  // The page itself, not the test page: a screen reader needs these to hear the list.
+  it("is a combobox with a listbox in index.html", () => {
+    const page = new DOMParser().parseFromString(
+      fs.readFileSync("index.html", "utf8"),
+      "text/html",
+    );
+    const box = page.getElementById("city-input");
+    expect(box.getAttribute("role")).toBe("combobox");
+    expect(box.getAttribute("aria-controls")).toBe("city-choices");
+    expect(page.getElementById("city-choices").getAttribute("role")).toBe("listbox");
+    expect(page.getElementById("city-message").getAttribute("role")).toBe("status");
+  });
+});
+
+describe("a ?city= link", () => {
+  it("does not replace a city the visitor picked while the link's answer was on its way", async () => {
+    const { setTestValue } = await import("../src/core/test-values.js");
+    setTestValue("city", "Tokyo");
+    const fakeFetch = makeFakeFetch(["tokyo"]);
+    const { place } = await loadSearch(fakeFetch);
+    type("Sydney");
+    pressEnter();
+    await vi.waitFor(() => expect(place.name).toBe("Sydney, Australia"));
+
+    fakeFetch.answer("tokyo");
+    // Lets the late answer for Tokyo arrive.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(place.name).toBe("Sydney, Australia");
+  });
+
+  it("sends at most 100 letters of a long name", async () => {
+    const { setTestValue } = await import("../src/core/test-values.js");
+    setTestValue("city", "a".repeat(5000));
+    const fakeFetch = makeFakeFetch();
+    await loadSearch(fakeFetch);
+    await vi.waitFor(() => expect(fakeFetch).toHaveBeenCalled());
+    const sentName = new URL(fakeFetch.mock.calls[0][0]).searchParams.get("name");
+    expect(sentName.length).toBe(100);
+  });
+});
+
+describe("the search box", () => {
+  it("takes at most 100 letters", async () => {
+    await loadSearch(makeFakeFetch());
+    expect(input().maxLength).toBe(100);
+  });
+});
+
+describe("the house button", () => {
+  afterEach(() => {
+    delete navigator.geolocation;
+  });
+
+  it("goes to the real place when the browser gave the location while a searched city showed", async () => {
+    // The browser gives the location only when the test lets it.
+    let giveLocation = null;
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: {
+        getCurrentPosition: (onLocation) => {
+          giveLocation = () => onLocation({ coords: { latitude: 60.39, longitude: 5.32 } });
+        },
+      },
+    });
+    const { askBrowserForLocation, place } = await loadSearch(makeFakeFetch());
+    askBrowserForLocation();
+    type("Tokyo");
+    pressEnter();
+    await vi.waitFor(() => expect(place.name).toBe("Tokyo, Japan"));
+
+    giveLocation();
+    expect(place.name).toBe("Tokyo, Japan");
+    document.getElementById("place-home").click();
+    expect(place.latitude).toBe(60.39);
+    await vi.waitFor(() => expect(place.name).toBe("Bergen, Norway"));
+  });
+});

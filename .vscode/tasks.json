@@ -1,0 +1,20 @@
+{
+  // Run a task with Ctrl+Shift+P, "Tasks: Run Task". "Start Cellverse" is also the build task (Ctrl+Shift+B).
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Cellverse",
+      "type": "npm",
+      "script": "start",
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Chrome at max detail",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File tools/resize-chrome-max-detail.ps1",
+      "problemMatcher": []
+    }
+  ]
+}

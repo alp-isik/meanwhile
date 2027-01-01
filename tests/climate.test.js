@@ -1,0 +1,321 @@
+// The seasons of each month come from the mean temperature of each month of the place.
+// The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  getBeachTreesWith,
+  hasDrySummer,
+  getMiddleMonthOf,
+  getPlaceSeasons,
+  isMildWinterWith,
+  isRainforestWith,
+  isWeatherPossibleWith,
+  pickSeasonOfEachMonth,
+} from "../src/place/climate.js";
+
+// The offline climate grid has no file for any place here, so the climate comes from the stubbed
+// Open-Meteo answers (see climate-grid.test.js for the grid).
+vi.mock("../src/place/climate-grid.js", async (importOriginal) => {
+  const grid = await importOriginal();
+  return { ...grid, getGridClimateAt: () => grid.NO_TILE };
+});
+
+const MONTH_TEMPERATURES = {
+  singapore: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
+  oslo: [-5.5, -4.4, 0.5, 5.3, 11.5, 15.6, 17.5, 16.7, 13.6, 7.5, 0.2, -3.8],
+  istanbul: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5],
+  tromso: [-8.5, -10.0, -4.4, 1.6, 4.9, 10.4, 13.3, 12.6, 9.0, 3.0, -6.4, -6.5],
+  sydney: [22.5, 22.2, 21.1, 19.1, 15.3, 12.9, 12.1, 13.0, 15.0, 17.6, 19.2, 21.2],
+  antarctica: [-25, -30, -40, -50, -55, -57, -58, -58, -55, -45, -32, -25],
+};
+
+// One letter for each month from January: S summer, a autumn, W winter, p spring.
+function getSeasonLetters(monthTemperatures) {
+  const letters = { summer: "S", autumn: "a", winter: "W", spring: "p" };
+  return pickSeasonOfEachMonth(monthTemperatures)
+    .map((season) => letters[season])
+    .join("");
+}
+
+describe("pickSeasonOfEachMonth", () => {
+  it("gives Oslo all 4 seasons", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.oslo)).toBe("WWpppSSSaaaW");
+  });
+
+  it("gives Singapore summer all year", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.singapore)).toBe("SSSSSSSSSSSS");
+  });
+
+  it("gives Istanbul no snowy winter", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.istanbul)).toBe("appppSSSSaaa");
+  });
+
+  it("gives Tromsø a long winter", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.tromso)).toBe("WWWppSSSaaWW");
+  });
+
+  it("follows the temperature south of the equator", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.sydney)).toBe("SSSaaaappppS");
+  });
+
+  it("gives a place that never thaws winter all year", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.antarctica)).toBe("WWWWWWWWWWWW");
+  });
+});
+
+// ERA5 means of 2010-2019, and the mean snow days of each month (days with 0.2 cm of snow or more).
+const ERA5_CLIMATES = {
+  istanbul: {
+    temperatures: [7.1, 7.8, 9.4, 12.8, 17.9, 22.6, 25.1, 25.5, 22.3, 17.1, 13.8, 9.2],
+    snowDays: [5.3, 2.7, 0.8, 0, 0, 0, 0, 0, 0, 0, 0, 1.9],
+  },
+  vancouver: {
+    temperatures: [5.2, 5.1, 7.4, 9.9, 13.9, 16.2, 19.1, 19.5, 16.1, 11.5, 7.2, 4.6],
+    snowDays: [0.8, 1.9, 0.1, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.4],
+  },
+};
+
+describe("pickSeasonOfEachMonth with snow days", () => {
+  function getSnowSeasonLetters(climate) {
+    const letters = { summer: "S", autumn: "a", winter: "W", spring: "p" };
+    return pickSeasonOfEachMonth(climate.temperatures, climate.snowDays)
+      .map((season) => letters[season])
+      .join("");
+  }
+
+  it("gives Istanbul a winter from December to February, where snow falls", () => {
+    expect(getSnowSeasonLetters(ERA5_CLIMATES.istanbul)).toBe("WWpppSSSSaaW");
+  });
+
+  it("gives Vancouver December to February: the snowy February and the cold months before it", () => {
+    expect(getSnowSeasonLetters(ERA5_CLIMATES.vancouver)).toBe("WWpppSSSaaaW");
+  });
+
+  it("gives a place with no snow no winter", () => {
+    const sydney = { temperatures: MONTH_TEMPERATURES.sydney, snowDays: new Array(12).fill(0) };
+    expect(getSnowSeasonLetters(sydney)).toBe("SSSaaaappppS");
+  });
+
+  it("keeps a month of spring and autumn between winter and summer, also where it snows long", () => {
+    // Tromsø: snow from September to June, but summer is June to August.
+    const tromso = {
+      temperatures: MONTH_TEMPERATURES.tromso,
+      snowDays: [15, 16, 21, 17, 7, 1.2, 0, 0, 1.1, 10, 16, 20],
+    };
+    expect(getSnowSeasonLetters(tromso)).toBe("WWWWpSSSaWWW");
+  });
+});
+
+describe("isMildWinterWith", () => {
+  it("gives Istanbul and Vancouver a mild winter, where the coldest month stays above 0 °C", () => {
+    expect(isMildWinterWith(ERA5_CLIMATES.istanbul.temperatures)).toBe(true);
+    expect(isMildWinterWith(ERA5_CLIMATES.vancouver.temperatures)).toBe(true);
+  });
+
+  it("gives Oslo and Tromsø a cold winter, with a frozen lake", () => {
+    expect(isMildWinterWith(MONTH_TEMPERATURES.oslo)).toBe(false);
+    expect(isMildWinterWith(MONTH_TEMPERATURES.tromso)).toBe(false);
+  });
+});
+
+// The ERA5 rain of each month in mm, means of 2010-2019 (Open-Meteo, the same data the app asks for).
+const ERA5_RAIN = {
+  istanbul: [104, 69, 67, 42, 40, 35, 33, 18, 45, 88, 56, 106],
+  vancouver: [283, 192, 291, 188, 98, 84, 44, 49, 168, 257, 337, 293],
+};
+// The ERA5 month means and rain of Tokyo, for the same years.
+const TOKYO = {
+  temperatures: [4.3, 5.4, 9.1, 14.0, 19.2, 22.1, 26.3, 27.5, 23.7, 18.2, 12.4, 7.0],
+  rain: [47, 85, 108, 116, 115, 157, 134, 108, 191, 219, 102, 66],
+};
+
+describe("hasDrySummer", () => {
+  it("finds the dry summer of Istanbul, and not the wet one of Tokyo", () => {
+    expect(hasDrySummer(ERA5_CLIMATES.istanbul.temperatures, ERA5_RAIN.istanbul)).toBe(true);
+    expect(hasDrySummer(TOKYO.temperatures, TOKYO.rain)).toBe(false);
+  });
+
+  it("is false while the rain is not known", () => {
+    expect(hasDrySummer(ERA5_CLIMATES.istanbul.temperatures, null)).toBe(false);
+  });
+});
+
+describe("getBeachTreesWith", () => {
+  it("gives palms to Singapore and Sydney, where the coldest month is 8 °C or warmer", () => {
+    expect(getBeachTreesWith(MONTH_TEMPERATURES.singapore)).toBe("palms");
+    expect(getBeachTreesWith(MONTH_TEMPERATURES.sydney)).toBe("palms");
+  });
+
+  it("gives leafy trees to Istanbul and Vancouver, with a mild winter, while the rain is not known", () => {
+    expect(getBeachTreesWith(ERA5_CLIMATES.istanbul.temperatures)).toBe("leafyTrees");
+    expect(getBeachTreesWith(ERA5_CLIMATES.vancouver.temperatures)).toBe("leafyTrees");
+  });
+
+  it("gives a stone pine to Istanbul, with a hot, dry summer", () => {
+    expect(getBeachTreesWith(ERA5_CLIMATES.istanbul.temperatures, ERA5_RAIN.istanbul)).toBe(
+      "stonePines",
+    );
+  });
+
+  it("gives leafy trees to Vancouver (a cool summer) and Tokyo (a wet summer)", () => {
+    expect(getBeachTreesWith(ERA5_CLIMATES.vancouver.temperatures, ERA5_RAIN.vancouver)).toBe(
+      "leafyTrees",
+    );
+    expect(getBeachTreesWith(TOKYO.temperatures, TOKYO.rain)).toBe("leafyTrees");
+  });
+
+  it("gives a birch to Oslo and Tromsø, with a cold winter", () => {
+    expect(getBeachTreesWith(MONTH_TEMPERATURES.oslo)).toBe("birch");
+    expect(getBeachTreesWith(MONTH_TEMPERATURES.tromso)).toBe("birch");
+  });
+});
+
+describe("isRainforestWith", () => {
+  const SINGAPORE_RAIN = [240, 160, 185, 180, 170, 135, 150, 150, 140, 165, 255, 290];
+  // Niamey in Niger is hot all year, but dry for half of it.
+  const NIAMEY = {
+    temperatures: [24.5, 27.5, 31.5, 34, 33.5, 31, 28.5, 27.5, 28.5, 30.5, 28.5, 25.5],
+    rain: [0, 0, 3, 8, 35, 75, 140, 190, 90, 15, 1, 0],
+  };
+
+  it("gives a rainforest to Singapore, where every month is warm and wet", () => {
+    expect(isRainforestWith(MONTH_TEMPERATURES.singapore, SINGAPORE_RAIN)).toBe(true);
+  });
+
+  it("gives no rainforest to dry Niamey, to cool Oslo, or when the rain is not known", () => {
+    expect(isRainforestWith(NIAMEY.temperatures, NIAMEY.rain)).toBe(false);
+    expect(isRainforestWith(MONTH_TEMPERATURES.oslo, SINGAPORE_RAIN)).toBe(false);
+    expect(isRainforestWith(MONTH_TEMPERATURES.singapore, null)).toBe(false);
+  });
+});
+
+describe("getMiddleMonthOf", () => {
+  it("finds the middle of a winter that runs over the new year", () => {
+    // Tromsø's winter runs from November to March, so its middle is January (0).
+    const seasons = pickSeasonOfEachMonth(MONTH_TEMPERATURES.tromso);
+    expect(getMiddleMonthOf(seasons, "winter")).toBe(0);
+  });
+
+  it("gives null for a season the place does not have, or one that lasts all year", () => {
+    expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.istanbul), "winter")).toBe(
+      null,
+    );
+    expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.singapore), "summer")).toBe(
+      null,
+    );
+  });
+});
+
+describe("isWeatherPossibleWith", () => {
+  it("gives snow to a place with a cool winter, also a mild one like Istanbul", () => {
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.oslo, "snow")).toBe(true);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.istanbul, "snow")).toBe(true);
+  });
+
+  it("gives no snow to a place that is warm all year, or to Sydney", () => {
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.singapore, "snow")).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "snow")).toBe(false);
+  });
+
+  it("gives no rain or storm to a place that never thaws", () => {
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "rain")).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "storm")).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "snow")).toBe(true);
+  });
+
+  it("gives hail only where a month is warm enough for hail storms", () => {
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.oslo, "hail")).toBe(true);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "hail")).toBe(true);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.tromso, "hail")).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "hail")).toBe(false);
+  });
+
+  it("gives snow where snow days happen, from the snow days when they are known", () => {
+    expect(
+      isWeatherPossibleWith(
+        ERA5_CLIMATES.vancouver.temperatures,
+        "snow",
+        ERA5_CLIMATES.vancouver.snowDays,
+      ),
+    ).toBe(true);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "snow", new Array(12).fill(0))).toBe(
+      false,
+    );
+  });
+
+  it("gives clear, cloudy, overcast and fog to every place", () => {
+    for (const kind of ["clear", "cloudy", "overcast", "fog"]) {
+      expect(isWeatherPossibleWith(MONTH_TEMPERATURES.singapore, kind)).toBe(true);
+      expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, kind)).toBe(true);
+    }
+  });
+});
+
+describe("getPlaceSeasons when the climate API fails", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  // Asks for the place, and waits until the failed answer is handled.
+  async function askOnce() {
+    expect(getPlaceSeasons(12.34, 56.78)).toBe(null);
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+
+  it("waits 1 minute after the first failure, then 2 minutes after the second", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T12:00:00Z"));
+    const fetchStub = vi.fn().mockResolvedValue({ ok: false, status: 429 });
+    vi.stubGlobal("fetch", fetchStub);
+
+    await askOnce();
+    expect(fetchStub).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(new Date("2026-12-09T12:01:01Z"));
+    await askOnce();
+    expect(fetchStub).toHaveBeenCalledTimes(2);
+    // 1 minute after the second failure is too early.
+    vi.setSystemTime(new Date("2026-12-09T12:02:02Z"));
+    await askOnce();
+    expect(fetchStub).toHaveBeenCalledTimes(2);
+    vi.setSystemTime(new Date("2026-12-09T12:03:02Z"));
+    await askOnce();
+    expect(fetchStub).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("getPlaceSeasons on the next visit", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  // An answer of the climate API with only the mean temperature: one year of days at 10 °C.
+  function answerWithOnlyTemperatures() {
+    const time = [];
+    for (
+      let day = new Date("2019-01-01T00:00:00Z");
+      day.getUTCFullYear() === 2019;
+      day.setUTCDate(day.getUTCDate() + 1)
+    ) {
+      time.push(day.toISOString().slice(0, 10));
+    }
+    const daily = { time, temperature_2m_mean: time.map(() => 10) };
+    return { ok: true, json: async () => ({ daily }) };
+  }
+
+  it("reads a saved climate without snow and rain data, and does not ask again", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answerWithOnlyTemperatures()));
+    expect(getPlaceSeasons(21.43, 65.87)).toBe(null);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(getPlaceSeasons(21.43, 65.87)).not.toBe(null);
+
+    // The next visit: the page loads again, with only what the browser saved.
+    vi.resetModules();
+    const nextVisit = await import("../src/place/climate.js");
+    const nextFetch = vi.fn().mockResolvedValue(answerWithOnlyTemperatures());
+    vi.stubGlobal("fetch", nextFetch);
+    expect(nextVisit.getPlaceSeasons(21.43, 65.87)).not.toBe(null);
+    expect(nextFetch).not.toHaveBeenCalled();
+  });
+});

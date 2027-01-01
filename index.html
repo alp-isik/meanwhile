@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Stops the Dark Reader extension from painting dark boxes over the scene. -->
+    <meta name="darkreader-lock" />
+    <title>Cellverse</title>
+    <!-- So a browser can install the clock as an app, full screen, with its icon (see public/). -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <!-- The tab icon. src/ui/tab-icon.js draws it again with the time, the season and day or night. -->
+    <link id="tab-icon" rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Cellverse" />
+    <link rel="stylesheet" href="src/styles.css" />
+    <!-- The app is ES modules. src/index.js loads every file. Run it with npm run dev. -->
+    <script type="module" src="src/index.js"></script>
+  </head>
+  <body>
+    <!-- The scene. scene-label.js keeps its text for screen readers up to date. -->
+    <canvas id="background" role="img" aria-label="A pixel-art scene"></canvas>
+    <!-- The scene again in the picked display mode, over #background (see look.js). Hidden in Pixel mode
+         at cell 1. A screen reader reads the scene once, from #background. -->
+    <canvas id="cells" hidden aria-hidden="true"></canvas>
+    <!-- Shows on a screen held upright, where only the middle of the wide scene fits (see rotate-hint.js). -->
+    <div id="rotate-hint" class="pixel-box">
+      <span>Rotate for the full view</span>
+      <button id="rotate-hint-close" aria-label="Close the hint">x</button>
+    </div>
+
+    <div id="clock-container">
+      <!-- In the Globe view, the place name, the clock and the weather line form the place card in the
+           top right corner (see place-card.js). This is its title, shown only there and only for the
+           visitor's own place: a house and "Your location". -->
+      <div id="place-card-title">
+        <canvas id="place-card-icon" class="pixel-text" aria-hidden="true"></canvas>
+        <canvas id="place-card-title-pixels" class="pixel-text" aria-hidden="true"></canvas>
+        <span id="place-card-title-text" class="visually-hidden">Your location</span>
+      </div>
+      <!-- The name of the place the clock shows, in the pixel font, with a magnifier (see place-name.js).
+             A click opens the city search right under it (see city-search.js). While a searched city
+             shows, a house next to the name goes back to the visitor's own place. -->
+      <div id="place-area">
+        <div id="place-row">
+          <!-- In the place card, a pin before the name of a place that is not the visitor's own. -->
+          <canvas id="place-pin" class="pixel-text" aria-hidden="true"></canvas>
+          <button
+            id="place"
+            type="button"
+            title="Search a city"
+            aria-expanded="false"
+            aria-controls="city-search"
+          >
+            <canvas id="place-pixels" class="pixel-text" aria-hidden="true"></canvas>
+            <canvas id="place-search-icon" class="pixel-text" aria-hidden="true"></canvas>
+            <span id="place-text" class="visually-hidden"></span>
+            <span class="visually-hidden">Search a city</span>
+          </button>
+          <button id="place-home" type="button" title="Back to my place" hidden>
+            <canvas id="place-home-icon" class="pixel-text" aria-hidden="true"></canvas>
+            <span class="visually-hidden">Back to my place</span>
+          </button>
+        </div>
+        <form id="city-search" class="pixel-box" hidden>
+          <!-- A combobox (the WAI-ARIA pattern): a screen reader hears the list, and the city the arrow
+                     keys mark (aria-activedescendant, set in city-search.js). -->
+          <input
+            id="city-input"
+            type="text"
+            placeholder="Type a city, like Tokyo"
+            autocomplete="off"
+            aria-label="City"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="city-choices"
+          />
+          <!-- The cities that match what is typed. A click shows one. -->
+          <ul id="city-choices" class="panel-group" role="listbox" aria-label="Cities"></ul>
+          <span id="city-message" class="panel-hint" role="status"></span>
+        </form>
+      </div>
+      <!-- The time in pixel digits, drawn on the canvas, and as text for screen readers (see clock.js). -->
+      <div id="clock">
+        <canvas id="clock-pixels" aria-hidden="true"></canvas>
+        <span id="clock-text" class="visually-hidden">00:00:00</span>
+        <!-- The weather under the clock, once it is known: an icon, then the temperature, the weather
+                 in words and the wind in the pixel font (see weather.js). -->
+        <div id="weather-widget" hidden>
+          <canvas id="weather-icon" width="11" height="7"></canvas>
+          <canvas
+            id="weather-pixels"
+            class="pixel-text"
+            width="0"
+            height="0"
+            aria-hidden="true"
+          ></canvas>
+          <span id="weather-text" class="visually-hidden"></span>
+        </div>
+      </div>
+      <!-- In the card of the Globe view, on a visit with no saved place: a click asks the browser for the
+           location, and the globe zooms into it (see place-card.js). -->
+      <button id="place-locate" type="button" hidden>
+        <canvas id="place-locate-pixels" class="pixel-text" aria-hidden="true"></canvas>
+        <span class="visually-hidden">Use my location</span>
+      </button>
+    </div>
+    <!-- The big cities of the Globe view: a dot and a name on each city that faces the viewer. A click
+         zooms into the city and opens its scene (see ui/globe-city-buttons.js). -->
+    <div id="globe-cities" role="group" aria-label="Cities on the globe"></div>
+
+    <!-- The panel for every visitor, with 4 tabs: Globe and Scene, which also switch the view and share
+         their rows (see ui/panel/world-tab.js), Mode (see mode-tab.js), and i, with the Keys switch and
+         the credits, at the right end. Panel (H) brings it back after Hide. -->
+
+    <button id="panel-show" hidden>Panel <span class="key" aria-hidden="true">H</span></button>
+    <div id="panel" hidden>
+      <div class="panel-tabs" role="tablist" aria-label="Panel">
+        <button
+          class="panel-tab"
+          role="tab"
+          id="tab-globe"
+          aria-selected="false"
+          tabindex="-1"
+          aria-controls="world-rows"
+          title="Key G: the Earth from space. Drag it, or Shift and the arrow keys, to turn it."
+        >
+          Globe <span class="key" aria-hidden="true">G</span>
+        </button>
+        <button
+          class="panel-tab"
+          role="tab"
+          id="tab-scene"
+          aria-selected="true"
+          tabindex="0"
+          aria-controls="world-rows"
+          title="Key S"
+        >
+          Scene <span class="key" aria-hidden="true">S</span>
+        </button>
+        <button
+          class="panel-tab"
+          role="tab"
+          id="tab-mode"
+          aria-selected="false"
+          tabindex="-1"
+          aria-controls="mode-rows"
+          title="Key M"
+        >
+          Mode <span class="key" aria-hidden="true">M</span>
+        </button>
+        <!-- The letter is the key, so this tab has no key tip. "Info" starts with it (WCAG 2.5.3). -->
+        <button
+          class="panel-tab panel-tab-info"
+          role="tab"
+          id="tab-info"
+          aria-selected="false"
+          tabindex="-1"
+          aria-controls="info-rows"
+          aria-label="Info"
+          title="Key I: the Keys switch, who made it, and where the data comes from"
+        >
+          i
+        </button>
+      </div>
+      <section class="panel-box pixel-box" aria-label="Panel">
+        <!-- The status in 2 parts, the date and time, and the season and time of day, so each part
+             keeps its own line on a narrow panel. The line breaks never follow the length of the
+             text, so the panel does not grow and shrink while the time runs (see styles.css). -->
+        <div class="panel-header">
+          <span id="panel-status"
+            ><span id="panel-date-time"></span> <span id="panel-season-time"></span
+          ></span>
+          <span class="panel-hint" id="panel-sun-times"></span>
+          <div class="panel-header-buttons">
+            <button id="panel-hide" title="Key H">Hide</button>
+          </div>
+        </div>
+        <!-- The rows of all tabs lie on top of each other, and only the open tab shows, so every tab
+             is as tall as the tallest one, and the tab row does not jump (see styles.css). -->
+        <div class="panel-tab-rows">
+          <!-- The Globe and Scene tabs share these rows. The globe hides the rows that only change the
+               scene (.scene-only): they keep their room, so both tabs are as tall. -->
+          <div class="panel-rows" id="world-rows" role="tabpanel" aria-labelledby="tab-scene">
+            <!-- The buttons in a group touch, so a group reads as one control. On the globe the seasons
+                 hide at the end of the row, so Now stands first, and the hint to turn the globe takes
+                 their place. -->
+            <div class="panel-row panel-first-row">
+              <div class="panel-seasons">
+                <div class="panel-group" role="group" aria-label="Season">
+                  <button data-season="spring" title="Key 1">Spring</button>
+                  <button data-season="summer" title="Key 2">Summer</button>
+                  <button data-season="autumn" title="Key 3">Autumn</button>
+                  <button data-season="winter" title="Key 4">Winter</button>
+                </div>
+                <span class="panel-hint key-tip globe-only">Shift + arrows: turn</span>
+              </div>
+              <!-- Now goes back to the real date, time and season, at normal speed, with the tour off. -->
+              <button id="panel-now" title="Key 0: the real date, time and season">Now</button>
+              <div class="panel-group" role="group" aria-label="Time of day">
+                <button data-jump="dawn">Dawn</button>
+                <button data-jump="day">Day</button>
+                <button data-jump="dusk">Dusk</button>
+                <button data-jump="night">Night</button>
+              </div>
+            </div>
+            <div class="panel-row">
+              <div class="panel-hour-track">
+                <!-- The minute of the day, so an arrow key on it moves 1 minute. world-tab.js colors the
+                     slider like the sky at each hour. -->
+                <input
+                  id="panel-hour"
+                  type="range"
+                  min="0"
+                  max="1439"
+                  aria-label="Hour of the day"
+                />
+                <div class="panel-hour-marks">
+                  <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+                </div>
+              </div>
+              <span class="panel-hint key-tip">Left / Right: 1 hour</span>
+            </div>
+            <!-- Speed: how fast the clock and the day and night run. The tour is separate, so the tour
+                 can run while the day stands still. -->
+            <div class="panel-row">
+              <span class="panel-label">Speed</span>
+              <div class="panel-group" role="group" aria-label="Speed of the day">
+                <button data-speed="0" title="Key Space">Pause</button>
+                <button data-speed="1" title="The real time">Real</button>
+                <button data-speed="60" title="1 minute per second">1 min/s</button>
+                <button data-speed="600" title="10 minutes per second">10 min/s</button>
+                <button data-speed="3600" title="1 hour per second">1 h/s</button>
+              </div>
+            </div>
+            <!-- Tour: the camera glides around the whole world (see tour-row.js). -->
+            <div class="panel-row scene-only">
+              <span class="panel-label">Tour</span>
+              <div class="panel-group" role="group" aria-label="Tour">
+                <button data-tour="" title="Key T">Off</button>
+                <button data-tour="paused" title="Stops the camera where it is">Pause</button>
+                <button data-tour="slow" title="20 seconds per season">Slow</button>
+                <button data-tour="fast" title="5 seconds per season">Fast</button>
+              </div>
+              <span class="panel-hint key-tip">T: on / off</span>
+            </div>
+            <!-- Sky: Real is the real weather at your place. The others are for testing (see sky-row.js). -->
+            <div class="panel-row scene-only">
+              <span class="panel-label">Sky</span>
+              <div class="panel-group" role="group" aria-label="Weather">
+                <button data-weather="">Real</button>
+                <button data-weather="clear">Clear</button>
+                <button data-weather="cloudy">Cloudy</button>
+                <button data-weather="overcast">Overcast</button>
+                <button data-weather="fog">Fog</button>
+                <button data-weather="rain">Rain</button>
+                <button data-weather="snow">Snow</button>
+                <button data-weather="storm">Storm</button>
+                <button data-weather="hail">Hail</button>
+              </div>
+              <span class="panel-hint key-tip">Up / Down: sky</span>
+            </div>
+          </div>
+          <!-- The i tab: the Keys switch, who made the clock, and the sources of the data. The data
+               licenses ask for a credit on the page (see tools/land/README.md). -->
+          <div class="panel-rows" id="info-rows" role="tabpanel" aria-labelledby="tab-info" hidden>
+            <!-- Keys turns the single-key shortcuts off and on (WCAG 2.1.4, see panel.js). -->
+            <div class="panel-row">
+              <button
+                id="panel-keys"
+                aria-pressed="true"
+                title="Turn the single-key shortcuts off and on"
+              >
+                Keys
+              </button>
+              <span class="panel-hint panel-keys-hint">Single-key shortcuts, like G and Space</span>
+            </div>
+            <ul class="panel-credits">
+              <li class="maker">
+                Made by Alp Işık:
+                <span class="credit"
+                  ><a href="https://github.com/alp-isik" target="_blank" rel="noopener"
+                    >GitHub</a
+                  ></span
+                >
+              </li>
+              <li>
+                Weather, climate and city search:
+                <span class="credit"
+                  ><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+                  (CC BY 4.0)</span
+                >
+              </li>
+              <li>
+                Climate:
+                <span class="credit"
+                  >Contains modified
+                  <a href="https://doi.org/10.24381/cds.f17050d7" target="_blank" rel="noopener"
+                    >Copernicus Climate Change Service information</a
+                  >
+                  (ERA5, CC BY 4.0)</span
+                >
+              </li>
+              <li>
+                Place names:
+                <span class="credit"
+                  ><a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener"
+                    >BigDataCloud</a
+                  ></span
+                >
+              </li>
+              <li>
+                Land and city lights:
+                <span class="credit"
+                  ><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener"
+                    >Natural Earth</a
+                  >,</span
+                >
+                <span class="credit"
+                  ><a
+                    href="https://www.hydrosheds.org/products/hydrolakes"
+                    target="_blank"
+                    rel="noopener"
+                    >HydroLAKES</a
+                  >
+                  (CC BY 4.0),</span
+                >
+                <span class="credit"
+                  ><a
+                    href="https://www.ncei.noaa.gov/products/etopo-global-relief-model"
+                    target="_blank"
+                    rel="noopener"
+                    >NOAA ETOPO 2022</a
+                  ></span
+                >
+              </li>
+              <li>
+                Water near the place:
+                <span class="credit"
+                  >©
+                  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+                    >OpenStreetMap</a
+                  >
+                  contributors (ODbL)</span
+                >
+              </li>
+            </ul>
+          </div>
+          <!-- The Mode tab: the display mode and the cell size. mode-tab.js makes the buttons.
+                 While it is open, the arrow keys change the mode and the cell size (see handleArrowKey in panel.js). -->
+          <div class="panel-rows" id="mode-rows" role="tabpanel" aria-labelledby="tab-mode" hidden>
+            <div class="panel-row">
+              <span class="panel-label">Mode</span>
+              <div
+                class="panel-group look-modes"
+                id="look-modes"
+                role="group"
+                aria-label="Display mode"
+              ></div>
+              <span class="panel-hint key-tip">Up / Down: mode</span>
+            </div>
+            <div class="panel-row">
+              <span class="panel-label">Cell</span>
+              <div class="panel-group" id="look-cells" role="group" aria-label="Cell size"></div>
+              <span class="panel-hint key-tip">Left / Right: cell size</span>
+            </div>
+            <!-- The grid of the look and how long the cells take to draw, updated 4 times a second. -->
+            <span class="panel-hint look-readout" id="look-readout"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

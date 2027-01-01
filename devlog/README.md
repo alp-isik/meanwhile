@@ -1,0 +1,328 @@
+# Devlog
+
+Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. Each entry lists what changed, with screenshots when the look changed. What comes next is in the [plan](../PLAN.md).
+
+
+| #   | Date       | Entry                                                                                                                       |
+| --- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 2026-02-05 | [First clock](entries-01-25.md#1-first-clock)                                                                               |
+| 2   | 2026-10-02 | [README](entries-01-25.md#2-readme)                                                                                         |
+| 3   | 2026-11-18 | [Pixel beach](entries-01-25.md#3-pixel-beach)                                                                               |
+| 4   | 2026-11-18 | [Four seasons and the real sun](entries-01-25.md#4-four-seasons-and-the-real-sun)                                           |
+| 5   | 2026-11-18 | [Marker style](entries-01-25.md#5-marker-style)                                                                             |
+| 6   | 2026-11-18 | [Lakes, mountains and speed](entries-01-25.md#6-lakes-mountains-and-speed)                                                  |
+| 7   | 2026-11-18 | [Wind and small details](entries-01-25.md#7-wind-and-small-details)                                                         |
+| 8   | 2026-11-18 | [One world with a camera](entries-01-25.md#8-one-world-with-a-camera)                                                       |
+| 9   | 2026-11-18 | [One world, polished](entries-01-25.md#9-one-world-polished)                                                                |
+| 10  | 2026-11-18 | [Code tidy-up](entries-01-25.md#10-code-tidy-up)                                                                            |
+| 11  | 2026-11-19 | [Pines like a picture](entries-01-25.md#11-pines-like-a-picture)                                                            |
+| 12  | 2026-11-20 | [Edit mode](entries-01-25.md#12-edit-mode)                                                                                  |
+| 13  | 2026-11-21 | [Phones, speed and smooth slides](entries-01-25.md#13-phones-speed-and-smooth-slides)                                       |
+| 14  | 2026-11-21 | [Lighthouse, boat and palms](entries-01-25.md#14-lighthouse-boat-and-palms)                                                 |
+| 15  | 2026-11-21 | [Real weather, part 1](entries-01-25.md#15-real-weather-part-1)                                                             |
+| 16  | 2026-11-21 | [Real weather, part 2](entries-01-25.md#16-real-weather-part-2)                                                             |
+| 17  | 2026-11-23 | [The old weather app, archived](entries-01-25.md#17-the-old-weather-app-archived)                                           |
+| 18  | 2026-11-23 | [Moon phase and lightning](entries-01-25.md#18-moon-phase-and-lightning)                                                    |
+| 19  | 2026-11-23 | [Winter pines, reviewed](entries-01-25.md#19-winter-pines-reviewed)                                                         |
+| 20  | 2026-11-24 | [A steady screenshot tool](entries-01-25.md#20-a-steady-screenshot-tool)                                                    |
+| 21  | 2026-11-24 | [Modules and Vite](entries-01-25.md#21-modules-and-vite)                                                                    |
+| 22  | 2026-11-24 | [A city search, weather and animals](entries-01-25.md#22-a-city-search-weather-and-animals)                                 |
+| 23  | 2026-11-24 | [The name of my own place, and the pixel text](entries-01-25.md#23-the-name-of-my-own-place-and-the-pixel-text)             |
+| 24  | 2026-11-24 | [Pixel Window, and a live tab icon](entries-01-25.md#24-pixel-window-and-a-live-tab-icon)                                   |
+| 25  | 2026-11-24 | [Clean-up after the rename](entries-01-25.md#25-clean-up-after-the-rename)                                                  |
+| 26  | 2026-11-24 | [Sizes, people and animals](entries-26-37.md#26-sizes-people-and-animals)                                                   |
+| 27  | 2026-11-25 | [Small fixes, a beach towel and more birds](entries-26-37.md#27-small-fixes-a-beach-towel-and-more-birds)                   |
+| 28  | 2026-11-25 | [A window icon, wider pines and the winter path](entries-26-37.md#28-a-window-icon-wider-pines-and-the-winter-path)         |
+| 29  | 2026-11-25 | [Free paths, a real towel and a favicon page](entries-26-37.md#29-free-paths-a-real-towel-and-a-favicon-page)               |
+| 30  | 2026-11-25 | [New landmarks, a Sydney ferry and search keys](entries-26-37.md#30-new-landmarks-a-sydney-ferry-and-search-keys)           |
+| 31  | 2026-11-25 | [Every place looks like itself: building styles](entries-26-37.md#31-every-place-looks-like-itself-building-styles)         |
+| 32  | 2026-11-25 | [Ankara, Cappadocia and a panel for everyone](entries-26-37.md#32-ankara-cappadocia-and-a-panel-for-everyone)               |
+| 33  | 2026-11-25 | [Seasons that fit the place](entries-26-37.md#33-seasons-that-fit-the-place)                                                |
+| 34  | 2026-11-25 | [A mild winter](entries-26-37.md#34-a-mild-winter)                                                                          |
+| 35  | 2026-11-25 | [Scenes by place, and the land](entries-26-37.md#35-scenes-by-place-and-the-land)                                           |
+| 36  | 2026-11-25 | [The water of the place: sea, lake, river or fields](entries-26-37.md#36-the-water-of-the-place-sea-lake-river-or-fields)   |
+| 37  | 2026-11-25 | [Trees that fit the place](entries-26-37.md#37-trees-that-fit-the-place)                                                    |
+| 38  | 2026-12-02 | [Public on GitHub, and bug fixes](#38-public-on-github-and-bug-fixes)                                                       |
+| 39  | 2026-12-04 | [A steady deploy, and fewer comments](#39-a-steady-deploy-and-fewer-comments)                                               |
+| 40  | 2026-12-09 | [Pixel Window is now Cellverse](#40-pixel-window-is-now-cellverse)                                                          |
+| 41  | 2026-12-09 | [Display modes and a new panel](#41-display-modes-and-a-new-panel)                                                          |
+| 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests)                                     |
+| 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts)                                   |
+| 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan)                                                                              |
+| 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water)                                                            |
+| 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies)                                                                                    |
+| 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench)                                                            |
+| 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach)                                                                  |
+| 49  | 2026-12-10 | [One clock for the whole world](#49-one-clock-for-the-whole-world)                                                          |
+| 50  | 2026-12-10 | [Farms that stand free](#50-farms-that-stand-free)                                                                          |
+| 51  | 2026-12-10 | [Bug fixes from the review, and cloud shadows on the ground](#51-bug-fixes-from-the-review-and-cloud-shadows-on-the-ground) |
+| 52  | 2026-12-10 | [Every file has one job](#52-every-file-has-one-job)                                                                        |
+| 53  | 2026-12-11 | [Fewer modes, no flicker](#53-fewer-modes-no-flicker)                                                                       |
+| 56  | 2026-12-11 | [The tabs follow the view](#56-the-tabs-follow-the-view)                                                                    |
+| 57  | 2026-12-11 | [City lights, and faster dawn and dusk](#57-city-lights-and-faster-dawn-and-dusk)                                           |
+| 58  | 2026-12-11 | [No more edit mode](#58-no-more-edit-mode)                                                                                  |
+
+## 38. Public on GitHub, and bug fixes
+
+2026-12-02
+
+- Changed: the repo is public now. A scan of the whole git history found no secrets.
+- Changed: Pixel Window is on my GitHub profile README in place of the old weather app.
+- Removed: the archived `weather-app` repo. Entry 17 keeps its screenshots.
+- Added: the clock is live on GitHub Pages, at `alp-isik.github.io/pixel-window` (since entry 40: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/)).
+- No license file on purpose: people can read the code, but not reuse it.
+- Changed: the repo was made again on GitHub with the same history, so old commits from before a history rewrite are gone.
+- Fixed: the place name is saved in the browser, so BigDataCloud is asked only once per place, as its fair use policy asks. Tested in Chrome: a reload sends no new request.
+- Fixed: the privacy part of the README now names OpenStreetMap too. The location goes there, rounded to about 100 m, for the water near the place.
+- Fixed: near the poles, a day with no sunrise or no sunset used a made-up day from 06:00 to 20:00. Now a polar night is night all day, with a dim twilight at midday where the sun is only a little under the horizon (Tromsø), and the midnight sun stays up, low at midnight. The panel says "polar night" or "midnight sun".
+- Fixed: Enter in the search could show a city from the list of an older text. A late weather answer could replace the weather of the new city. When the weather of a new city failed, the old weather and its snow stayed. A slow `?city=` link could replace a city picked later.
+- Fixed: with no network at the start, the place name stayed as coordinates. Each weather refresh now asks again, only for the own place.
+- Fixed: a very long place name ran off a 390 px phone. It is cut to 40 characters with "...", and the row shrinks to fit.
+- Fixed: `?hour=1e400` and `?temperature=1e400` broke the clock and the widget. The search box takes at most 100 letters.
+- Fixed: the house button went to Oslo when the browser gave the location after a search. Now it goes to the real place.
+- Changed: the clock now goes live on every push to `main`, after the tests pass. Before, the deploy had to be started by hand.
+- Learned: the speed did not change: 2.3 to 3.8 ms per frame for a season, 6.8 to 9.1 ms for a join (Oslo; the speed tool has no polar place).
+
+## 39. A steady deploy, and fewer comments
+
+2026-12-04
+
+- Fixed: the deploy to GitHub Pages failed now and then with "No artifacts named github-pages", and a re-run failed with "Multiple artifacts". The build and the deploy are now two jobs, so the upload is done before the deploy looks for it (actions/deploy-pages issue 451).
+- Changed: comments in 31 files. Removed about 20 that only repeat the code, and fixed or shortened about 35. Wrong ones fixed: the people count (5 adults, not 4), the sun arc unit (grid steps, not canvas pixels), and names of files that no longer exist. Only comments changed: the tests pass and the built site is the same, byte for byte.
+
+## 40. Pixel Window is now Cellverse
+
+2026-12-09
+
+- Changed: the app is now Cellverse: the page title, the app name, the package name, the VS Code task and the docs. Every pixel and every character is one cell of the same grid. The new link: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/).
+- Added: a `// prettier-ignore` line above each sprite and pixel array, so Prettier keeps their rows when VS Code formats on save.
+- Changed: the GitHub repo is now `alp-isik/cellverse`, and the page is live at the new link. The old repo link forwards to the new one. The old page link gives 404.
+
+## 41. Display modes and a new panel
+
+2026-12-09
+
+- Added: display modes. The finished frame is drawn again in cells of 1 to 8 pixels: Pixel (a coarser pixel mosaic above cell 1), Mosaic (stone tiles with grout, like a church mosaic), and the character modes Classic, Blocks, Dense, Dots and Braille, in color, tinted, green or mono. The clock, the place and the weather stay in the pixel font. The edit mode shows Pixel. The code is in `src/cells/`, with no app code in it.
+- Added: settings saved in the browser like Hide, and in the address (`?mode=classic&cell=4&color=tinted`). Keys: M and Shift+M step through the modes, [ and ] change the cell size.
+- Changed: the panel has 2 tabs, World (the rows of the old demo panel) and Look (a tile with a sample for each mode, the cell sizes with the grid and the ms per frame, the colors). The buttons have no frame, sit in a faint well, and have pixel-step corners. The show button says "Panel H".
+- Learned: one bitmap per character, written into one `ImageData`, costs about the same at every cell size: 2 to 3 ms at cell 4 and about 5 ms at cell 1 in the tools. With the graphics card, reading the frame back waits for the card, so cell 1 takes a few ms more. `npm run speed -- --modes` prints the table.
+- Tried: the braille set of the plan (left column first) made stripes. The dots now come in a spread order.
+- Faster (after the teacher demo felt laggy): 5 caches (the sky and water bands, the clouds, the leafy trees in the joins, the summer shore, the test values) make a frame 2 to 3 times faster, with the same pixels. The scene now redraws 30 times a second, not 12, and the palm crowns cache 96 moments, not 48.
+
+![Mosaic with the Look tab, Mosaic, Classic and Dense tinted](images/40-display-modes.png)
+
+## 42. The Mode tab, one cell size and UI tests
+
+2026-12-09
+
+- Changed: the bottom line of the Mode tab shows the grid and the time per frame, like "Grid 320 x 180 = 57 600 cells, 4.8 ms per frame".
+- Changed: the readout shows the time of the whole frame (the scene and the cells), so Pixel shows its ms too. Tinted is the first color style: plain Color left the dark parts too dark.
+- Fixed: on a phone, the city search list drew behind the panel and could not be tapped. The clock container goes above the panel while the search is open.
+- Changed: a screen with no mouse (a phone) hides the key tips and the key letters.
+- Added: UI tests in a real Chrome (`npm run test:ui`, `tests/ui/panel-ui.js`): the cell size stays when the mode changes, the look stays after a reload, the readout, and the keys. The cell size test failed on the old code.
+
+## 43. The page on a phone, and the old UI parts
+
+
+- Changed: on a phone (or any screen under 40rem wide or 30rem high), the page starts with only the Panel button. Why: the open panel covered the clock digits upright and the weather line sideways.
+- Changed: on a small screen, the clock moves to the top while the panel is open, and the sun times in the panel header stay on one line.
+- Added: 2 UI tests at phone size (390 x 844 and 844 x 390): the panel starts hidden, and the open panel starts below the clock. Both failed on the old code.
+- Changed: the rotate hint, the city search and the edit bar look like the panel (`.pixel-box` in `styles.css`): the same dark box, pixel-step corners, pixel font, and buttons, text box and lists in faint wells. The city the arrow keys are on is white, like a picked panel button, and the region and country of each city are dim.
+- Changed: the panel rules are class rules now, not id rules, so one rule styles the buttons of every box. The clock no longer makes its own layer (`z-index`), so the city list draws above the open panel on a phone on its side.
+- Fixed (from a full review): a broken saved value (edits or place) or a broken search answer no longer stops the page. Samoa, Tonga and Kiribati no longer show night all day. A busy map server no longer makes a coastal city lose its sea for good. The real weather loads also after a `?weather=` link. Space on a focused button presses it, and browser shortcuts like Ctrl+0 and Alt+Left no longer change the page. The hour slider follows the time after a drag that ends off the slider. A jump to 13:00 on the day the clocks change is 13:00, not 14:00.
+- Fixed: the place sent to OpenStreetMap is rounded to about 100 m, as the README says.
+- Changed (accessibility): picked buttons say "pressed" to a screen reader, the button groups have names, the focus stays in place when the search or the panel closes, the focus ring shows on a picked button and on the place name, buttons are at least 24 px tall, the tab that is not open is easier to read, and "reduce motion" in the system turns the slide between seasons into a jump. On an upright phone the rotate hint no longer covers the place name. Reset in the edit mode asks first.
+- Fixed (from a user test): a weather or climate request that fails waits 1, 2, 4, 8 minutes before the next try, so a rate-limited API is not asked every minute. An empty `?hour=` or `?temperature=` is left out, not read as 0. A place name with no country no longer shows "undefined". Escape closes the search also from a city in the list, and Enter with 1 letter says "Type at least 2 letters."
+
+## 44. Fixes from the plan
+
+
+- Fixed: on a narrow screen (a phone held upright), each row name (Day, Tour, Sky, Mode, Cell, Color) stays on the left of its buttons. The buttons wrap inside their well, and the key tip and the i button go under them. Before, the name stood alone on a line above its buttons. A UI test at 390 x 844 and 844 x 390 checks it, and failed on the old code.
+- Fixed: a search for Ås showed a lake, then the farms. The land grid measures from the middle of a 5 km cell, and the cell of Ås holds a part of a lake, so the page showed a lake until OpenStreetMap answered (the lake is 2.75 km away). Now no lake or river shows until that answer comes. A unit test checks it, and failed on the old code.
+- Fixed: a search for "Ås" put Aš in Czechia first (it is bigger, and both are "As" in plain letters), so Enter opened Czechia. A name in the typed letters now comes first.
+- Fixed: walkers vanished on the way from a join into the next season, and popped up at the other edge. A walker looped over 660 steps, but a season and its join are 480. Now the loop is 480, so where a walker leaves a join, the same walker of the next season takes over at the same spot (only the clothes change). The people come by a bit more often. A unit test follows each walker through a season, a join and the next season, and failed on the old code.
+- Changed: in a storm the trunks of the leafy and the bare trees stand still, and only the crown sways, most at the top. Before, the whole tree bent from its foot. Checked with the storm screenshots.
+- Changed: the palm comments in `summer.js` are one comment, with the longest frond (46 steps) and the box (`crownReach`, 48).
+- Fixed: near the midnight sun weeks, the sunset is after midnight (Tromsø on 18 May: 00:18). The page showed night from 00:00 and "sunset 24:18". The sun, the time of day and the sky now count the hours from midday, so the sun stays low in the west until 00:18, and the panel shows "sunset 00:18". Unit tests check it, and failed on the old code.
+- Fixed: for a searched city, a jump to an hour (Dawn, Day, Dusk, Night, `?hour=`) near that city's clock change could land an hour off (Sydney on 5 April: 01:00 became 02:00). The hour is now counted in UTC with the city's own offset. A unit test checks it, and failed on the old code.
+- Fixed: the clock jumped up about 14 px when the weather came in, and 1 px when the weather text changed (a "g" or "y" is taller). The weather line now keeps its room from the start, as tall as its tallest text. A UI test checks it, and failed on the old code.
+- Changed: one reader for the values saved in the browser (`readSavedJson` in `core/checks.js`), each with its own check. A saved water or land value with a distance that is not a number is now asked again, not used.
+- Added: clothes for each season (`life/clothes.js`). On the summer beach: swim trunks or a swimsuit, bare feet and sun hats. In the other summer scenes: T-shirts, shorts and dresses. Light jackets in spring, jackets and scarves in autumn, raincoats in the rain, and coats, knit hats, scarves and mittens in winter and in snow. Each person has their own colors. Unit tests check which clothes a scene and the weather give.
+- Changed: when an Overpass server fails, the page asks the mirror at once, and waits only when both failed. Before, a fast failure (0.2 s) still waited a full minute. 2 unit tests, both failed on the old code.
+- Fixed: for a searched city, the shown hour could be one off near the computer's own clock change (Sydney seen from Oslo on 29 March: 11:30 for 10:30). `toShownTime` now builds the date from the city's wall clock. A unit test checks it, and failed on the old code.
+- Changed: the puddles on the path have a ragged edge, a soft rim of wet mud, the sky and a tree in the water, and rain rings when it rains.
+
+## 45. Puddles that look like water
+
+
+
+![The path in the rain, before (top) and after (bottom)](images/45-puddles.png)
+
+## 46. Real butterflies
+
+
+- Added: the wings beat open, half and closed, about 3 times a second, and the body bobs with them. Closed wings show the underside color. In each 16-second round, a butterfly with a flower near its path glides down, rests on it for 4 seconds with its wings opening and closing slowly, then flies on.
+- Checked with day, night and rain screenshots of spring, the summer lake, the bay and the rainforest. Unit tests for the landing.
+
+![Spring, the rainforest and the summer lake, before (left) and after (right)](images/46-butterflies.png)
+
+## 47. The couple sits on the bench
+
+
+- Learned: the walkers go from one scene into the next through the join, so the stop must happen at the same moment in every scene. Their walk clock stands still while they stop (`getWalkClock`), and only what they do there depends on the scene.
+- Checked with screenshots of the walk up, the sitting, the stop on the beach and in the snow, the unit tests for the stop, and the old test that no walker pops up or vanishes in a join.
+
+![Autumn sitting, autumn and spring on the way up, the beach and the snow stop, before (left) and after (right)](images/47-bench.png)
+
+## 48. A stone pine on the beach
+
+
+- Added: a coast with a mild winter and a hot, dry summer, like Istanbul, gets a stone pine (umbrella pine) on the beach in place of the leafy trees: a long bare trunk in red-brown, limbs that fan out, and a wide, flat crown of dark grey-green needles. The rule is a simple form of Köppen's: the warmest month 22 °C or more, and the driest of the 3 warmest months under 40 mm and under a third of the wettest of the 3 coldest. Vancouver (a cool summer) and Tokyo (a wet summer) keep the leafy trees.
+- Changed: a stroke tree takes a crown shape (`ROUND_CROWN`, `UMBRELLA_CROWN` in `drawing/trees.js`). `?climate=wet` now has the rain of Istanbul too, so it shows the stone pine.
+- Learned: Rome's ERA5 coldest month is 8.2 °C, so it keeps its palms.
+- Fixed (code review): the couple's slope up to the bench is shorter, so they walk in front of the spring tulips and the path light, not over them. A butterfly on the summer lake no longer rests on a flower behind the bench. The drops of a puddle lie past its second pool, and the wet mud follows the main pool.
+- Changed (tidy): one `wrap` helper in `drawing/math.js` for the 7 places that keep a value inside a range that goes around (the hour, the scene ring, the walkers). Same pixels.
+
+![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
+
+## 49. One clock for the whole world
+
+2026-12-10
+
+- Learned: the full day speed is too fast to see: at 1 h/s a boat would cross the screen about 50 times a second.
+- Checked: all 195 screenshots the same pixels at normal speed, 0 script errors; unit tests for the world clock and the random stops. The stroll: 40 cases changed, all scenes without a bench (at the default 5 s the couple is mid-stroll there: x 220, not 173); a test that the couple keeps moving where there is no bench, and that the joins match for every mix of bench and no-bench scenes.
+
+## 50. Farms that stand free
+
+2026-12-10
+
+- Checked: a new test (`tests/far-fields.test.js`, failed before the fix); 27 field screenshots changed, as they should; `npm run speed` 0.9 to 5.2 ms a frame.
+
+![The autumn farms, before (top) and after (bottom)](images/50-farms.png)
+
+## 51. Bug fixes from the review, and cloud shadows on the ground
+
+2026-12-10
+
+- Fixed: the bugs that the full review found. Each one has a test that failed on the old code.
+  - The sun of a searched city followed the date of the computer, not of the city. And the old count was 1 day short in summer time (15 April was day 104, not 105), so the test seasons move the sun by a day.
+  - A season button now picks a day in the time zone of the shown place.
+  - The farms and the trees of the other season in a join did not get dark at night.
+  - The farms of a row all had the same house walls (two random seeds were the same).
+  - A missing land file came back as the page itself, so the place was read as sea. Vite now gives a real 404.
+  - Weather with missing values replaced the last good weather. A broken saved place name or climate was used as it was.
+  - The screenshot tool deleted the folder of the run name it got, also a name like `../src`. Now it takes only letters, digits and -.
+  - Singapore showed fields and farms: the geocoder puts it 5.5 km from the sea. A big city now counts the sea within 10 km, and a coast past the 6 km OpenStreetMap search no longer reads as no sea.
+  - The mild winter drew its puddles twice in the rain.
+- Changed: the park thins out by the hour (`getGroupsOut`): from 20 one group goes home each hour, the kid first and the dog walkers last, and in the morning they come back the same way. Before, 4 groups dropped to 1 at 20:00 sharp.
+- Changed: the deploy job alone may deploy (`pages: write`, `id-token: write`). The build job runs the npm packages, so it gets only read rights.
+- Added: a Keys button in the panel turns the single-letter keys off and on, so they do not clash with a screen reader or speech input (WCAG 2.1.4).
+- Changed: the location is saved rounded to about 100 m. No part of the page needs more.
+
+![The red autumn tree, before (top, shaded by a shadow behind it) and after (bottom)](images/51-cloud-shadows.png)
+
+- Changed: the README is for a new reader. The first line is about the cells and the display modes, with a new GIF, a still of 4 display modes and a "How it's built" list. The manual for the panel, the keys and the address moved to `docs/usage.md`.
+- Changed: the plan holds only Now, Next, Later and Decisions. The size table moved to `docs/sizes.md` and the climate study to `docs/climate-study.md`. Entries 1 to 37 of this devlog moved to their own files.
+
+## 52. Every file has one job
+
+2026-12-10
+
+- Changed: 20 layout moves, each its own commit, with no change to the look (196 screenshots the same before and after). Big files are split by job: the sky, the animals, the summer scene, the people, the weather, the camera, the panel and edit mode. The place facts moved to `src/place/`, the browser storage to `core/storage.js`, one answer cache to `core/place-cache.js`. Copies of the same helper became one.
+- Changed: `/simplify` merged 3 meadow drawers into one, 2 fair-weather checks into one, and fixed comments that named old files.
+- Fixed: the park fills up one group an hour in the morning, like it thins out in the evening (all 4 groups from 8, before at 7 the family and the kid came at once).
+- Fixed: a tour for a visitor who asked for less motion jumps from scene to scene, so the page draws 30 frames a second, not 60.
+- Changed: the panel ids follow the file names (`#panel`, `panel-*`, `tab-mode`, `mode-rows`). The saved settings keep their keys. The stale lines in `CLAUDE.md` are fixed (Live Server does not work, the size table is in `docs/sizes.md`).
+- Learned: a build does not catch a lost import of a name that the code still uses. The screenshots and ESLint `no-undef` did.
+
+## 53. Fewer modes, no flicker
+
+2026-12-11
+
+- Fixed: the character modes flickered by day. Each frame stretched the brightness to its own darkest cell, and by day that cell changes in every frame (0.16 to 0.24 in 2 seconds), so the whole picture moved. Now one fixed scale: ASCII changed 5 to 15 % of its pixels per frame by day, now a steady 4 to 7 %, less than Pixel.
+- Changed: each character is picked by the ink it really has, so a half-bright cell gets half the ink in every mode, and Braille is no longer brighter than ASCII.
+- Changed: the mode box in the Mode tab covers only the modes, not the whole row.
+- Changed: the cell sizes are 1, 2 and 3. Blocks and Dense are gone, and Classic is now ASCII. A saved look moves over: Classic to ASCII, a bigger cell to 3, a removed mode to Pixel.
+- Changed: one light rule for all modes: every cell gives off the same light as its part of the scene. The paper behind a character gets the light the character does not give, and a mosaic tile is brighter where the grout takes room. At cell 1 the modes were 35 to 55 % darker than Pixel. The Color row (Color, Tinted, Green, Mono) is gone: the rule replaces it.
+- Fixed: on a phone, Mosaic and the character modes showed a grid of thick dark lines. The cells canvas is shown 1.32 times bigger there, so sharp scaling made some 1-pixel lines 2 pixels wide. At a factor that is not whole, they now scale smooth. Pixel mode, the laptop and the 4K screen (factor 1 and 2) stay sharp.
+- Changed: the shadow under the clock digits is 70 % black, like the outline of the small text. At 30 % the digits got lost on a bright winter sky.
+- Changed: with the location permission given, the page reads the location again on each visit, with no question. Before, the first answer was saved for good, so a laptop that moved kept the old city.
+- Learned: math for each color of each cell is slow at cell 1 (Mosaic went from 5.2 to 10.4 ms). Tables made once fix it: every mode at cell 1 is now faster than before, ASCII 6.1 to 4.8 ms and Mosaic 5.2 to 4.8 ms on the laptop screen.
+
+![The clock at 30 % (left) and 70 % (right) shadow, winter and summer](images/53-clock-shadow.png)
+
+
+2026-12-11
+
+- Added: the Globe view (G, or Globe in the View row): the Earth from space with the real land, sea and big lakes, the line between day and night for the shown time, city lights at night and a dot on the place. A drag turns it. The world map is made once from the land files (`tools/globe/build-world-map.py`), so the page asks no outside service.
+- Added: a part that stands in a cloud shadow is shaded too: trees, the bench, the path, people and the dog.
+- Changed: the northern lights and the bird kind follow the scene in view, so the lights fade in and out with the winter ground during a slide.
+- Changed: a still join keeps its faded sides as one picture: 24 to 17 ms a frame on a 4x slower processor, the same pixels.
+- Added: ESLint with the recommended rules, in CI too.
+- Added: UI tests for the Globe view: G and the View row, a reload with `?globe`, a drag on the globe and on the panel, and the edit mode. A user test of the globe (the tour, Mosaic and ASCII, the fastest day, a phone, a narrow window, a searched city) found no bug.
+- Fixed: G in the edit mode turned the globe on but never off. It now flips the visitor's pick, so the scene stays after the edit mode.
+- Fixed, from an accessibility check of the panel: the panel scrolls on a low screen or at a big zoom, so its top stays on the screen; the focus ring shows in Windows High Contrast; a picked city's name is read out at once; W or M moves the focus to the open tab when its button hides; Tab out of the city search closes it; an arrow key on the hour slider moves 1 minute (was 36 seconds, with no change in the spoken time). 6 new UI tests, each failed before. The code review found that a tiny rounding error made the paused slider stick on about 1 minute in 3: the minute of the day now rounds to whole milliseconds first.
+- Added: more spring trees by place: pink cherry in Korea and Washington D.C., apple blossom in the Hardanger villages (white with a pink blush), and white plum blossom in China.
+- Added: a landmark for Berlin, the Brandenburg Gate: 6 sandstone columns with dark passages, the stepped attic and the green bronze quadriga.
+- Added: a landmark for Reykjavik, Hallgrímskirkja: the tall white tower with its cross, and the wings of steps that fall away like basalt columns.
+- Added: the clock, the panel times and the weather line follow the visitor's browser language: a visitor from the US sees 3:45 PM, °F and mph, one from the UK 15:45, °C and mph, and one from Norway 15:45, °C and km/h.
+- Added: hail, in a thunderstorm with hail (WMO codes 96 and 99): small white stones fall fast and bounce once on the ground. A Hail button in the Sky row and a hail icon under the clock.
+- Added: the panel fades out of sight after 5 seconds with no mouse, touch or key, and comes back on a move, a tap or a key. It stays while the mouse is over it or the keyboard focus is in it, and an installed app starts with it faded.
+- Added: the autumn squirrel climbs the trunk of the small birch, clings there, and comes down head first.
+- Added: GitHub runs the UI tests on every push, in a `ui` job with the runner's Chrome.
+- Fixed: the date in the World tab followed the visitor's own time zone, so a city far away could show yesterday's date.
+- Learned: through dawn and dusk about 85 caches draw again once a minute, 91 to 142 ms on a slow device. A tint laid over the cached picture would fix it (a planned task).
+
+![The Globe view at dusk on the equinox](images/54-globe.png)
+
+
+2026-12-11
+
+- Changed: snowy winter mountains are white from top to foot, with a tree line that goes up and down in stands, a calm grey-green forest below it, a few rock bands under the crest, and a paler far row. Before, hills under the snow line were hazy blue-grey above white ground.
+- Added: Shift and the arrow keys turn and tilt the globe; the plain arrows still move the hour.
+- Changed: every yellow focus ring has a dark ring inside it, so it shows on every sky (at least 4:1 now, from 1.03:1 on the hour slider).
+- Changed: on a small phone, the place name, the clock and the weather line stay at the top, and the open panel sits under them.
+- Added: Ruff lints and formats the Python tools, also in CI.
+- Added: the climate comes from a grid built once offline: ERA5 monthly means of 2010 to 2019 in 460 tiles (8.5 MB), with the temperature and the snow days moved to the height of the place. A new place costs no climate call. Open-Meteo gives today's weather, and the climate only over the open sea. Checked against the saved climate of Tokyo, Singapore, Istanbul and Vancouver (Vancouver now has winter from November to March).
+- Added: a View tab (V) with Scene and Globe, the tour and the sky. The World tab keeps the time and the day speed. A picked season that a new place does not have goes back to the real season.
+- Added: on the globe, about 30 big cities with a dot and a name. A click zooms in and opens the city's scene.
+- Added: in the Globe view, the place name, the clock and the weather move into a card in the top right corner, with a "Use my location" button.
+- Changed: the globe spins on after a drag and slows down, and turns slowly by itself after 5 seconds with no input.
+- Changed: a first visit opens on the globe, turned to the visitor's time zone. The location is asked only after a click.
+- Added: unit tests fail when they ask a host other than localhost, and the test browser blocks every outside host.
+- Changed: the globe turns with the shown time, 15 degrees an hour, like the real Earth: the day and night line stays still and the land moves. At the real speed it looks still, at 1 h/s one turn takes 24 seconds. It no longer turns by itself.
+- Changed: a click on a city zooms 16 times in 1.5 seconds, then the scene opens looking up at the sky, and the camera sinks down to the normal view in 1 second. With "reduce motion", it switches at once.
+- Fixed: zoom frames went from about 34 ms to about 12 ms: from 2 times the size, the globe is worked out in 2 x 2 blocks.
+- Added: the way out of the scene: the camera rises to the sky, the globe fades in and zooms out, the reverse of the way in. The way in now fades the scene in over the end of the zoom, and the sink takes 1.5 seconds with an ease in and out, so the motion never stops. A press while it runs turns it back. Learned: the zoom frames took about 12 ms, so the slow-device rule cut them to 30 frames a second; the way now always draws at 60.
+- Changed: Now and a time of day turn the globe back to the place, so a jump to the night does not leave it on the far side.
+- Changed: the panel has the tabs World, View, Mode and i. The Sky row is in the World tab, and the credits are in the i tab at the right end (key I). In View, Up and Down switch the view and Left and Right step the tour.
+- Changed: the globe card says "Your location" with a house for the visitor's own place. Another place gets a pin before its name, like "Oslo, Norway", so the name is not said twice.
+- Fixed: the panel slid up and down while the time ran, with 12-hour times and long scene names. The panel header is now a grid with fixed lines. Learned: a wrapping row that holds changing text moves everything around it.
+- Fixed: near the edge of the globe, city names covered each other (Cairo and Dubai). A smaller city whose name would cover a bigger one now shows only its dot.
+- Fixed: a UI test failed on CI when the climate tile came in the middle of the test. Each test now waits for the climate first.
+- Changed: a short README for first-time visitors; the full feature list is in `docs/features.md`.
+
+![The globe at dusk on the equinox](../media/globe.png)
+
+## 56. The tabs follow the view
+
+- Added: the S key, the Keys switch in the i tab, and one height for all tabs, so the tab row does not jump.
+- Changed: the Day row is now Speed. The key hints sit on their own rows. On the tabs, an arrow moves the focus and Enter opens the tab, because Globe and Scene switch the view.
+- Removed: the View row, and the W and V keys.
+- Fixed: on the narrowest phones (under about 370 px), the panel grew by a line at night: the status shared its line with Hide, and a wider font wrapped it. The status now takes the whole width there, and Hide stands next to the sun times. The test now also runs in a wide font, like the one on GitHub's Linux.
+
+## 57. City lights, and faster dawn and dusk
+
+- Added: about 4,200 city lights on the night side of the globe, built once by `tools/globe/build-city-lights.py` from Natural Earth populated places (public domain). The people on one pixel add up, so towns are faint dots and big cities stand out. The page is 24 kB bigger (gzip), and the turn is as fast as before.
+- Added: the tint over the cached copy. Each cache draws once in day colors, with its own layers for moonlit snow, landmarks, buildings, lights and night lights. `tests/colors.test.js` checks the tint math with worked values.
+- Changed: one atlas canvas per pine; the sky band checker rows are drawn with a pattern.
+- Fixed: the stutter at dawn and dusk. At a fast winter dusk on a 4 times slower processor, the slowest frame went from 206 ms to 31 ms, and the redraws per tint change from 143 to 3 or 4. The look is the same; at night the city buildings keep a little more of their own color.
+- Learned: a tint drawn over a copy must keep the tint share of the old color math, or the buildings go dark at night.
+- Fixed: a UI test waits for a zoom frame before it checks that the city buttons hide, so a slow CI machine does not fail it.
+
+## 58. No more edit mode
+
+- Removed: the code only the edit mode used: the picked model, the model offsets, the copy looks of trees and pines (`makeVariant`), the colors for a part from another season (`getSeasonColorsLike`) and `redrawCachedLater`.
+- Removed: the edit screenshot cases, the edit UI tests, and `?drag=` and `?add=` in the screenshot tool.
+- Changed: the page no longer reads the saved edits (`digital-clock-edits-2`), so a part a visitor moved goes back to its place in the code. The old key stays in the browser.
+- Learned: the `water-flat-join-*` screenshots change a few pixels from run to run, also on the old code.

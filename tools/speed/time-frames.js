@@ -1,0 +1,131 @@
+// Times how long the clock takes to draw one frame, for each season by day, winter by night, and 2 joins.
+//   node tools/speed/time-frames.js
+//   node tools/speed/time-frames.js --slow    (like a slow device: the processor runs 4 times slower)
+//   node tools/speed/time-frames.js --modes   (each display mode at cell 1, 2 and 3, on 2 screens)
+// It prints the average and the slowest time in milliseconds. At 12 frames per second,
+// a frame has about 83 ms, but a fast frame saves battery and leaves room for the weather.
+// It needs Chrome and the packages (run npm install once). It starts the Vite dev server, and
+// Playwright drives the installed Chrome (see ../test-browser.js).
+
+const path = require("path");
+const { newTestPage, startTestServer, startChrome } = require("../test-browser.js");
+
+// With --slow, Chrome runs the page as on a processor this many times slower.
+const SLOW_DEVICE_FACTOR = 4;
+const isSlowDevice = process.argv.includes("--slow");
+const isModeTable = process.argv.includes("--modes");
+
+// The screens of the mode table: Alp's 4K screen at 120 % (3200 x 1800 page pixels) and a laptop.
+const SCREENS = [
+  { name: "4K", viewport: { width: 3200, height: 1800 }, deviceScaleFactor: 1.2 },
+  { name: "laptop", viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },
+];
+const TABLE_MODES = ["pixel", "mosaic", "ascii", "dots", "braille"];
+const TABLE_CELL_SIZES = [1, 2, 3];
+
+const CASES = [
+  { name: "spring day", values: { season: "spring", hour: 12 } },
+  { name: "summer day", values: { season: "summer", hour: 12 } },
+  { name: "autumn day", values: { season: "autumn", hour: 12 } },
+  { name: "winter day", values: { season: "winter", hour: 12 } },
+  { name: "winter night", values: { season: "winter", hour: 23 } },
+  // The mild winter park, and in a storm, where its bare trees sway in every frame.
+  { name: "mild winter day", values: { climate: "wet", season: "winter", hour: 12 } },
+  {
+    name: "mild winter storm",
+    values: { climate: "wet", season: "winter", hour: 12, weather: "storm" },
+  },
+  // The summer lake, at a place away from the sea (see summer-lake.js).
+  { name: "summer lake day", values: { land: "hills", season: "summer", hour: 12 } },
+  // The water of the place (see water.js): a river, the open sea in winter, and fields in a join.
+  { name: "river spring day", values: { land: "river", season: "spring", hour: 12 } },
+  { name: "sea winter day", values: { land: "steep", season: "winter", hour: 12 } },
+  {
+    name: "fields join autumn-winter",
+    values: { land: "flat", tour: "paused", cam: 1.5, hour: 12 },
+  },
+  // Dusk while the day runs fast: the colors change in every frame, so every cache draws again.
+  { name: "fast dusk autumn", values: { season: "autumn", hour: 17, minutes: 2 } },
+  { name: "fast dusk winter", values: { season: "winter", hour: 14.5, minutes: 2 } },
+  // The Globe view (see globe.js), with the night side and its city lights.
+  { name: "globe dusk", values: { globe: "", hour: 17, minutes: 2 } },
+  // Halfway through a slide: 2 seasons and the join between them are on the screen.
+  { name: "join summer-autumn", values: { tour: "paused", cam: 0.5, hour: 12 } },
+  { name: "join autumn-winter", values: { tour: "paused", cam: 1.5, hour: 12 } },
+];
+
+// Opens the page for a case and returns the title, where time-in-page.js puts the times.
+async function readSpeedTitle(
+  browser,
+  pageUrl,
+  screen = { viewport: { width: 1280, height: 720 } },
+) {
+  const page = await newTestPage(browser, screen);
+  if (isSlowDevice) {
+    // The Chrome DevTools Protocol can slow down the processor for a page.
+    const devTools = await page.context().newCDPSession(page);
+    await devTools.send("Emulation.setCPUThrottlingRate", { rate: SLOW_DEVICE_FACTOR });
+  }
+  await page.goto(pageUrl);
+  await page
+    .waitForFunction(() => document.title.startsWith("SPEED"), null, { timeout: 10000 })
+    .catch(() => {});
+  const title = await page.title();
+  await page.context().close();
+  return title;
+}
+
+// Prints the ms per frame of each display mode: the whole frame, and the display mode alone.
+async function printModeTable(browser, serverUrl) {
+  console.log("screen  mode     cell  frame ms  mode ms");
+  for (const screen of SCREENS) {
+    for (const mode of TABLE_MODES) {
+      for (const cell of TABLE_CELL_SIZES) {
+        const values = { panel: "off", season: "winter", hour: 15, mode: mode, cell: cell };
+        const title = await readSpeedTitle(
+          browser,
+          serverUrl + "?" + new URLSearchParams(values),
+          screen,
+        );
+        const parts = title.split(" ");
+        const start = screen.name.padEnd(8) + mode.padEnd(9) + String(cell).padStart(4);
+        if (parts[0] !== "SPEED") {
+          console.log(start + "  failed: " + title);
+          continue;
+        }
+        console.log(start + parts[1].padStart(10) + parts[3].padStart(9));
+      }
+    }
+  }
+}
+
+async function main() {
+  const server = await startTestServer(path.join(__dirname, "time-in-page.js"));
+  const browser = await startChrome();
+  if (isModeTable) {
+    await printModeTable(browser, server.url);
+    await browser.close();
+    await server.close();
+    return;
+  }
+
+  if (isSlowDevice) {
+    console.log("As on a slow device: the processor runs " + SLOW_DEVICE_FACTOR + " times slower.");
+  }
+  console.log("case                  average ms  slowest ms");
+  for (const testCase of CASES) {
+    const pageUrl =
+      server.url + "?" + new URLSearchParams({ panel: "off", ...testCase.values }).toString();
+    const title = await readSpeedTitle(browser, pageUrl);
+    const parts = title.split(" ");
+    if (parts[0] !== "SPEED") {
+      console.log(testCase.name.padEnd(22) + "failed: " + title);
+      continue;
+    }
+    console.log(testCase.name.padEnd(22) + parts[1].padStart(10) + parts[2].padStart(12));
+  }
+  await browser.close();
+  await server.close();
+}
+
+main();

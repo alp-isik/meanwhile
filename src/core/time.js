@@ -1,0 +1,203 @@
+// The time the page shows, and the world clock that all motion runs on. The clock and the background
+// both read them from here. Normally they are the real time. The demo panel can move the time, pause
+// it or speed it up, and the world clock follows the speed.
+// For testing, ?hour=23 in the address starts the page at 23:00 today.
+
+import { getTestValue } from "./test-values.js";
+
+const pageClock = {
+  // The page time and the real time at the last change. The page time runs on from there.
+  startPageTime: Date.now(),
+  startRealTime: Date.now(),
+  // 1 is normal speed. 60 makes one minute pass every second. 0 stops the clock.
+  speed: 1,
+};
+
+export function getPageTime() {
+  const realTimePassed = Date.now() - pageClock.startRealTime;
+  return new Date(pageClock.startPageTime + realTimePassed * pageClock.speed);
+}
+
+// Moves the page time to a date. The clock keeps running from there at the same speed.
+export function setPageTime(date) {
+  pageClock.startPageTime = date.getTime();
+  pageClock.startRealTime = Date.now();
+}
+
+// The world clock, in seconds: everything that moves (people, animals, boats, rain, waves, clouds)
+// runs on it. It follows the day speed, so Pause stops the world and a fast day moves it faster.
+// It starts at the real seconds (performance.now), so at normal speed it is the same clock.
+const worldClock = {
+  // The world seconds and the real seconds at the last speed change. The world runs on from there.
+  startWorldSeconds: performance.now() / 1000,
+  startRealSeconds: performance.now() / 1000,
+  speed: 1,
+};
+
+export function getWorldSeconds() {
+  const realSecondsPassed = performance.now() / 1000 - worldClock.startRealSeconds;
+  return worldClock.startWorldSeconds + realSecondsPassed * worldClock.speed;
+}
+
+// How much faster the world moves at a day speed. It follows the day speed only up to 16 times: at
+// 1 hour per second, a boat at that speed would cross the screen about 50 times a second, a flicker.
+function getMotionSpeed(daySpeed) {
+  if (daySpeed <= 1) {
+    return daySpeed;
+  }
+  if (daySpeed <= 60) {
+    return 4;
+  }
+  if (daySpeed <= 600) {
+    return 8;
+  }
+  return 16;
+}
+
+export function setPageSpeed(speed) {
+  // Start again from the current page time and world seconds, so a new speed does not make them jump.
+  setPageTime(getPageTime());
+  pageClock.speed = speed;
+  worldClock.startWorldSeconds = getWorldSeconds();
+  worldClock.startRealSeconds = performance.now() / 1000;
+  worldClock.speed = getMotionSpeed(speed);
+}
+
+export function getPageSpeed() {
+  return pageClock.speed;
+}
+
+export function resetPageTime() {
+  setPageSpeed(1);
+  setPageTime(new Date());
+}
+
+// The time zone the page shows, like "Australia/Sydney", or null for the computer's own time zone.
+// A searched city sets it (see city-search.js), so the clock shows the city's local time.
+let shownTimeZone = null;
+// One formatter for each time zone. Making a formatter is slow, so it is made once.
+const offsetFormatters = new Map();
+const MS_PER_MINUTE = 60 * 1000;
+const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
+
+// Sets the shown time zone. A missing time zone, or one the browser does not know, falls back to the
+// computer's own, so the clock keeps running.
+export function setShownTimeZone(timeZone) {
+  shownTimeZone = null;
+  if (typeof timeZone !== "string") {
+    return;
+  }
+  try {
+    // The browser throws a RangeError for a time zone it does not know.
+    new Intl.DateTimeFormat("en-US", { timeZone: timeZone });
+    shownTimeZone = timeZone;
+  } catch {
+    // The computer's own time zone stays.
+  }
+}
+
+// How many minutes the shown time zone is ahead of UTC at a date. It follows summer time too.
+// The browser gives the offset as text, like "GMT+11:00", "GMT-03:30" or "GMT".
+export function getShownUtcOffsetMinutes(date) {
+  if (shownTimeZone === null) {
+    return -date.getTimezoneOffset();
+  }
+  if (!offsetFormatters.has(shownTimeZone)) {
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: shownTimeZone,
+      timeZoneName: "longOffset",
+    });
+    offsetFormatters.set(shownTimeZone, formatter);
+  }
+  const parts = offsetFormatters.get(shownTimeZone).formatToParts(date);
+  const offsetText = parts.find((part) => part.type === "timeZoneName").value;
+  const match = offsetText.match(/GMT([+-])(\d\d):(\d\d)/);
+  if (match === null) {
+    return 0;
+  }
+  const minutes = Number(match[2]) * 60 + Number(match[3]);
+  if (match[1] === "-") {
+    return -minutes;
+  }
+  return minutes;
+}
+
+// A copy of date, moved so that getHours(), getMonth() and the other getters give the wall clock of
+// the shown time zone. Without a shown time zone, it is the date itself.
+export function toShownTime(date) {
+  if (shownTimeZone === null) {
+    return date;
+  }
+  // The wall clock of the shown time zone, written as a UTC time. It is built again as a local time,
+  // so a clock change of the computer's own time zone in between does not move the hour. Only in the
+  // hour the computer's clock skips can the getters be an hour ahead.
+  const wall = new Date(date.getTime() + getShownUtcOffsetMinutes(date) * MS_PER_MINUTE);
+  return new Date(
+    wall.getUTCFullYear(),
+    wall.getUTCMonth(),
+    wall.getUTCDate(),
+    wall.getUTCHours(),
+    wall.getUTCMinutes(),
+    wall.getUTCSeconds(),
+    wall.getUTCMilliseconds(),
+  );
+}
+
+// Returns the hour in the shown time zone as a decimal number, for example 13.5 for 13:30.
+// Seconds count too, so the sun moves smoothly when the demo speeds up the time.
+export function getCurrentHour(now) {
+  const shown = toShownTime(now);
+  return shown.getHours() + shown.getMinutes() / 60 + shown.getSeconds() / 3600;
+}
+
+// Returns a new date at a decimal hour of the same day in the shown time zone, for example 13.5 for
+// 13:30. It counts in UTC with the offset of the shown time zone, so only that zone's clock changes
+// count, not the computer's.
+export function getDateAtHour(date, hour) {
+  const offsetMinutes = getShownUtcOffsetMinutes(date);
+  // The wall clock of the shown time zone, written as a UTC time.
+  const shownMs = date.getTime() + offsetMinutes * MS_PER_MINUTE;
+  const shownMidnightMs = Math.floor(shownMs / MS_PER_DAY) * MS_PER_DAY;
+  const shownAtHourMs = shownMidnightMs + hour * 60 * MS_PER_MINUTE;
+  return fromShownWallClock(shownAtHourMs, offsetMinutes);
+}
+
+// Returns a new date at a decimal hour of a day in the shown time zone. The month counts from 0
+// (January), as in Date.
+export function getShownDate(year, month, day, hour) {
+  const shownMs = Date.UTC(year, month, day) + hour * 60 * MS_PER_MINUTE;
+  return fromShownWallClock(shownMs, getShownUtcOffsetMinutes(new Date(shownMs)));
+}
+
+// Returns the date at a wall clock time of the shown time zone, written as a UTC time. On the day the
+// clocks change, the offset at that time can differ from the first guess. So the first guess uses
+// guessOffsetMinutes, and the answer the offset at the guess.
+function fromShownWallClock(shownMs, guessOffsetMinutes) {
+  const guess = new Date(shownMs - guessOffsetMinutes * MS_PER_MINUTE);
+  return new Date(shownMs - getShownUtcOffsetMinutes(guess) * MS_PER_MINUTE);
+}
+
+// The hour from ?hour= in the address, or null when there is none. An hour that is not a number, or
+// not an hour of the day (from 0 up to 24), is left out too.
+export function getTestHour() {
+  const testHourText = getTestValue("hour");
+  // Number("") is 0, so an empty ?hour= would mean midnight.
+  if (testHourText === null || testHourText.trim() === "") {
+    return null;
+  }
+  const testHour = Number(testHourText);
+  if (Number.isNaN(testHour) || testHour < 0 || testHour >= 24) {
+    return null;
+  }
+  return testHour;
+}
+
+function startAtTestHour() {
+  const testHour = getTestHour();
+  if (testHour === null) {
+    return;
+  }
+  setPageTime(getDateAtHour(new Date(), testHour));
+}
+
+startAtTestHour();

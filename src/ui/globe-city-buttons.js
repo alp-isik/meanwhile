@@ -1,0 +1,122 @@
+// The big cities of the Globe view as buttons (see big-cities.js): a dot and a name in the pixel font
+// on each city that faces the viewer. A click, a tap, or Enter on a focused city zooms the globe into
+// it and opens its scene (zoomGlobeTo), with the city picked the same way as a city from the search
+// (pickCity in city-search.js). The buttons are in the Tab order in the order of the list, so a
+// keyboard visitor reaches them too. A drag that starts on a city turns the globe, and its click does
+// not open the city (see globe-drag.js).
+
+import { BIG_CITIES } from "../background/globe/big-cities.js";
+import {
+  getGlobeRadius,
+  getGlobeSpot,
+  isGlobeZooming,
+  zoomGlobeTo,
+} from "../background/globe/globe.js";
+import { pickCity } from "./city-search.js";
+import { wasLastPressADrag } from "./globe-drag.js";
+import { drawSmallText } from "./pixel-font.js";
+
+const cityGroup = document.getElementById("globe-cities");
+// On a smaller globe, like on an upright phone, the names would cover each other, so only the dots
+// show. A screen reader still reads the names, and the title shows them under the mouse.
+const MIN_RADIUS_FOR_NAMES = 100;
+
+// A click from the keyboard has no pointer press, so its detail is 0, and the last drag does not count.
+function openCity(event, city) {
+  if ((event.detail > 0 && wasLastPressADrag()) || isGlobeZooming()) {
+    return;
+  }
+  zoomGlobeTo(city.latitude, city.longitude, () => pickCity(city));
+}
+
+function makeCityButton(city) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "globe-city";
+  if (city.labelSide === "left") {
+    button.classList.add("label-left");
+  }
+  const dot = document.createElement("span");
+  dot.className = "globe-city-dot";
+  const name = document.createElement("canvas");
+  name.className = "pixel-text";
+  name.setAttribute("aria-hidden", "true");
+  drawSmallText(name, city.name);
+  const text = document.createElement("span");
+  text.className = "visually-hidden";
+  text.textContent = `${city.name}, ${city.country}`;
+  button.append(dot, name, text);
+  button.title = `Go to ${city.name}`;
+  button.addEventListener("click", (event) => openCity(event, city));
+  cityGroup.append(button);
+  return button;
+}
+
+const cityButtons = BIG_CITIES.map(makeCityButton);
+
+// The biggest cities keep their names first, when two names would cover each other.
+const buttonsBiggestFirst = BIG_CITIES.map((city, index) => ({ city, button: cityButtons[index] }))
+  .sort((a, b) => b.city.population - a.city.population)
+  .map(({ button }) => button);
+
+function isOverlap(a, b) {
+  if (a.right <= b.left || b.right <= a.left) {
+    return false;
+  }
+  if (a.bottom <= b.top || b.bottom <= a.top) {
+    return false;
+  }
+  return true;
+}
+
+// Near the edge of the globe the cities crowd together, so a name can cover another one. Then the
+// smaller city shows only its dot. All names show first, and all are measured in one pass, so the
+// page is laid out once, not once per city.
+function hideCoveredNames() {
+  const shownButtons = buttonsBiggestFirst.filter((button) => !button.hidden);
+  shownButtons.forEach((button) => button.classList.remove("name-covered"));
+  const boxes = shownButtons.map((button) =>
+    button.querySelector(".pixel-text").getBoundingClientRect(),
+  );
+  const keptBoxes = [];
+  shownButtons.forEach((button, index) => {
+    if (keptBoxes.some((keptBox) => isOverlap(boxes[index], keptBox))) {
+      button.classList.add("name-covered");
+    } else {
+      keptBoxes.push(boxes[index]);
+    }
+  });
+}
+
+// Puts each button on its city, and hides the ones on the far side of the Earth and the names that
+// would cover a bigger city's name. While the globe zooms, all of them hide. Runs after each drawing
+// of the globe (see main.js).
+export function placeCityButtons() {
+  const isZooming = isGlobeZooming();
+  const isOnlyDots = getGlobeRadius() < MIN_RADIUS_FOR_NAMES;
+  let isChanged = cityGroup.classList.contains("only-dots") !== isOnlyDots;
+  cityGroup.classList.toggle("only-dots", isOnlyDots);
+  BIG_CITIES.forEach((city, index) => {
+    const button = cityButtons[index];
+    const spot = getGlobeSpot(city.latitude, city.longitude);
+    const isHidden = isZooming || !spot.isFront;
+    if (button.hidden !== isHidden) {
+      button.hidden = isHidden;
+      isChanged = true;
+    }
+    if (isHidden) {
+      return;
+    }
+    // Rounded, so a still globe does not set the place again in each frame.
+    const x = `${Math.round(spot.x)}px`;
+    const y = `${Math.round(spot.y)}px`;
+    if (button.style.getPropertyValue("--x") !== x || button.style.getPropertyValue("--y") !== y) {
+      button.style.setProperty("--x", x);
+      button.style.setProperty("--y", y);
+      isChanged = true;
+    }
+  });
+  if (isChanged && !isOnlyDots) {
+    hideCoveredNames();
+  }
+}
