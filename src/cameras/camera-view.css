@@ -1,0 +1,187 @@
+/* The open camera: how it opens out of its dot, how its picture fills the window, and the link that lies on some pictures. A film has
+   films.css. */
+
+#camera {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+
+/* From camera to camera: what lies between two pictures is the dark of space, and never the globe. */
+#camera.hides-globe {
+  background: var(--space);
+}
+
+/* A hand may move a picture (look-around.js). Without one the globe under it has the hand. */
+#camera[data-shows] {
+  pointer-events: auto;
+  user-select: none;
+}
+
+/* A press plays it on. */
+.is-video-paused :is(#camera, #note) {
+  cursor: pointer;
+}
+
+#camera > * {
+  pointer-events: none;
+}
+
+/* The picture opens out of its dot in a round hole with a soft edge (opening.js). The rest of the time the hole does nothing. */
+#camera-hole,
+#camera-room {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+#camera-hole:is(.is-moving, .is-warming-up) {
+  width: 512px;
+  height: 512px;
+  mask-image: radial-gradient(closest-side, #000 72%, rgb(0 0 0 / 0.5) 86%, transparent);
+
+  &,
+  & #camera-room {
+    will-change: transform;
+  }
+}
+
+#camera-hole.is-warming-up {
+  transform: scale(0.01);
+
+  & #camera-room {
+    background: var(--space);
+  }
+}
+
+#camera-room {
+  width: 100cqw;
+  height: 100cqh;
+}
+
+/* The picture fills the window. picture-frame.js gives the parts to cut off (0 to 1), the ratio of the rest, and its focus. */
+#camera .picture {
+  position: absolute;
+  inset: 0;
+  /* Behind an edge that a finger pulls in lies the dark of space, never the globe. */
+  background: var(--space);
+  animation: come 400ms ease-out;
+}
+
+#camera .picture > * {
+  --fill-height: 100cqh;
+  --shown-width: max(100cqw, var(--fill-height) * var(--ratio));
+  --shown-height: calc(var(--shown-width) / var(--ratio));
+  --width: calc(var(--shown-width) / (1 - var(--left) - var(--right)));
+  --height: calc(var(--shown-height) / (1 - var(--top) - var(--bottom)));
+
+  position: absolute;
+  top: calc((var(--fill-height) - var(--shown-height)) / 2 - var(--top) * var(--height));
+  left: calc((100cqw - var(--shown-width)) * var(--focus) - var(--left) * var(--width));
+  width: var(--width);
+  height: var(--height);
+  clip-path: inset(
+    calc(var(--top) * 100%) calc(var(--right) * 100%) calc(var(--bottom) * 100%)
+      calc(var(--left) * 100%)
+  );
+  /* What grows, grows from the middle of the part that shows. */
+  transform-origin: calc((1 + var(--left) - var(--right)) * 50%)
+    calc((1 + var(--top) - var(--bottom)) * 50%);
+}
+
+/* On a phone it ends over the bar, so nothing of it lies behind. */
+@media (pointer: coarse) {
+  #camera .picture > * {
+    --fill-height: calc(100cqh - var(--bar));
+  }
+}
+
+/* What shows whole has the same picture behind it. */
+#camera .backdrop {
+  filter: blur(28px) brightness(0.45);
+  /* The soft edge of the blur lies outside. */
+  transform: scale(1.2);
+}
+
+#camera .picture:not(.is-small) > .backdrop {
+  display: none;
+}
+
+/* Some sources ask that their picture always shows whole. It is as large as it can be over the bar, on the dark of space. */
+#camera .is-whole > :not(.backdrop) {
+  --room: calc(100cqh - var(--bar));
+  --shown-width: min(100cqw, var(--room) * var(--ratio));
+
+  top: calc((var(--room) - var(--shown-height)) / 2);
+  left: calc((100cqw - var(--shown-width)) / 2);
+}
+
+#camera-room:has(.is-whole) {
+  background: var(--space);
+}
+
+/* It lies on that picture, edge on edge. */
+#picture-link {
+  --room: calc(100dvh - var(--bar));
+  --shown-width: min(100vw, var(--room) * var(--ratio));
+
+  position: fixed;
+  inset: 0 0 var(--bar);
+  width: var(--shown-width);
+  height: calc(var(--shown-width) / var(--ratio));
+  margin: auto;
+}
+
+#picture-link:focus-visible {
+  box-shadow: inset 0 0 0 8px var(--space);
+  outline-offset: -6px;
+}
+
+#camera .picture.is-first {
+  animation: none;
+}
+
+#camera .is-blurred {
+  filter: blur(10px);
+  /* The soft edge of the blur lies outside too. */
+  transform: scale(1.04);
+}
+
+#camera .is-leaving {
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+/* Which part of a wide picture is in view: a thin line over the bar, for a moment. Its dark ground shows it on snow too. */
+#in-view {
+  position: absolute;
+  bottom: calc(var(--bar) + 0.875rem);
+  left: calc(50% - 3.5rem);
+  width: 7rem;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(3 4 16 / 0.45);
+  box-shadow: 0 0 0 1px rgb(3 4 16 / 0.45);
+  opacity: 0;
+  transition: opacity 500ms;
+
+  &.is-shown {
+    opacity: 1;
+    transition-duration: 150ms;
+  }
+
+  & span {
+    position: absolute;
+    inset: 0 auto;
+    border-radius: inherit;
+    background: var(--text);
+  }
+}
+
+/* The hand on the globe and on a picture does all of it by itself. */
+.is-in-camera #camera {
+  touch-action: none;
+}

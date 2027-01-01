@@ -1,0 +1,54 @@
+/* ---------- The live film: from edge to edge over the bar (../screen/bar.css). The open lists and "About" lie over it, and it never moves for them ---------- */
+
+#film {
+  position: fixed;
+  inset: 0;
+  background: var(--space);
+  animation: come 400ms ease-out;
+}
+
+#film-room {
+  position: absolute;
+  inset: 0 0 var(--bar);
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  container-type: size;
+}
+
+/* YouTube asks for 200 pixels each way. On a very narrow phone the frame is a bit higher than the film for that. */
+#film iframe {
+  --sharp: 1;
+  display: block;
+  width: calc(min(100cqw, 100cqh * 16 / 9) * var(--sharp));
+  height: calc(min(100cqh, max(200px, 100cqw * 9 / 16)) * var(--sharp));
+  border: 0;
+  scale: calc(1 / var(--sharp));
+}
+
+/* The player picks the quality by its own size and the speed of the line. On a large window with plain pixels it is laid out larger
+   and shown smaller, so it picks 1080p in place of 720p. More would make its title too small to read. */
+@media (width > 60rem) and (resolution < 1.5dppx) {
+  #film iframe {
+    --sharp: 1.4;
+  }
+}
+
+/* Its pictures have one size, so more pixels would only make its buttons small. */
+#film iframe.is-windy {
+  --sharp: 1;
+}
+
+/* It fits its video and its buttons into any shape, and asks for as much room as there is. */
+#film iframe.is-feratel {
+  --sharp: 1;
+  width: 100%;
+  height: 100%;
+}
+
+/* On a wide window what the search finds stands where "About" stands too: it waits behind them. */
+@media (width > 60rem) {
+  body:has(#search-results:not([hidden]), #search-message:not(:empty)) #about {
+    visibility: hidden;
+  }
+}

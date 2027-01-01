@@ -1,0 +1,98 @@
+/* The small box that comes out of a button and says what it does, with its key. tips.js opens it (.is-open) and says where it stands:
+   --left and --top of the box, and --origin, where the middle of its button is. */
+.tip {
+  /* Not "absolute": the bar, the saved list and "About" would cut it. */
+  position: fixed;
+  top: var(--top);
+  left: var(--left);
+  z-index: 4;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(20rem, 100vw - 1rem);
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  scale: 0.9;
+  transform-origin: var(--origin) 100%;
+  transition:
+    opacity 80ms ease-out,
+    scale 80ms ease-out,
+    visibility 80ms;
+
+  &.is-below {
+    transform-origin: var(--origin) 0;
+  }
+
+  &.is-open {
+    visibility: visible;
+    opacity: 1;
+    scale: 1;
+    transition-duration: 120ms;
+  }
+
+  /* The point that leads to the button. */
+  &::after {
+    position: absolute;
+    top: calc(100% - 0.25rem);
+    left: calc(var(--origin) - 0.25rem);
+    box-sizing: border-box;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid var(--line);
+    border-width: 0 1px 1px 0;
+    background: linear-gradient(135deg, transparent 50%, var(--panel) 50%);
+    rotate: 45deg;
+    content: "";
+  }
+
+  &.is-below::after {
+    top: -0.25rem;
+    rotate: 225deg;
+  }
+}
+
+.tip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tip > b {
+  color: var(--quiet);
+  font-weight: inherit;
+}
+
+.tip > kbd {
+  padding: 0 0.3125rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* What is open says it already, and lies where the box would come. */
+[aria-expanded="true"] > .tip,
+#search:focus-within > .tip,
+#bar:has(#search:focus-within, #saved-panel[open]) :is(.button, .name-button, #sunrise) > .tip,
+.is-about-open #bar .tip {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    scale: none;
+  }
+}

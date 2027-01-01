@@ -1,0 +1,362 @@
+/* Saved cameras: the button in the bar, the list that it opens everywhere, and the star of an open camera. The colors and the sizes come from page.css. */
+
+/* Else its line of text can be higher than its button, and moves it. */
+#saved {
+  display: flex;
+}
+
+/* The number is a small round mark at the edge of the button, over no letter. */
+#saved-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+#saved-count:empty {
+  display: none;
+}
+
+#saved-count {
+  position: absolute;
+  top: -0.25rem;
+  left: calc(100% - 0.875rem);
+  overflow: hidden;
+  box-sizing: border-box;
+  min-width: 1.125rem;
+  max-width: 2rem;
+  padding: 0 0.3125rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--space);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.125rem;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+/* The number keeps its share of the button. */
+@media (width < 18rem) {
+  #bar #saved-count {
+    top: calc(-0.1 * var(--row));
+    left: calc(100% - 0.35 * var(--row));
+    min-width: calc(0.45 * var(--row));
+    padding: 0 calc(0.1 * var(--row));
+    font-size: calc(0.32 * var(--row));
+    line-height: calc(0.45 * var(--row));
+  }
+}
+
+#saved-button.is-filled svg,
+#star[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+/* It stands over the bar, as the results of the search. */
+#saved-panel {
+  position: fixed;
+  /* It ends with its button. */
+  inset: auto calc(50vw + var(--walk) / 2 + var(--air-walk) + var(--gap-row))
+    calc(var(--bar) + 0.5rem) auto;
+  box-sizing: border-box;
+  width: var(--open-search);
+  /* It ends under a notch. */
+  max-height: calc(100dvh - var(--bar) - 0.5rem - max(1rem, env(safe-area-inset-top)));
+  margin: 0;
+  padding: 0 0.375rem 0.375rem;
+  overflow-y: auto;
+  /* A row that gets the focus never lies under the head, or under the one of those seen last. */
+  scroll-padding-block: calc(var(--row) + 0.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+@media (width <= 60rem) {
+  #saved-panel {
+    right: auto;
+    left: var(--side);
+  }
+}
+
+@media (30rem < width <= 48rem) and (height <= 31rem) {
+  #saved-panel {
+    right: var(--side);
+    left: auto;
+  }
+}
+
+#saved-panel:focus {
+  outline: none;
+}
+
+/* The title and the cross stay in view while the rows scroll. With large letters "Play these" comes under the title. */
+#saved-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: var(--row);
+  /* At the right the room of the cross. */
+  padding: 0.375rem 3.25rem 0.125rem 0.875rem;
+  background: var(--panel);
+}
+
+/* It stays at the lower edge of a long list of saved ones, so everybody sees that more comes. */
+#seen-head {
+  position: sticky;
+  bottom: -0.375rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  margin-top: 0.5rem;
+  padding: 0.125rem 0 0.125rem 0.875rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+:is(#saved-head, #seen-head) h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+#seen-note {
+  margin: 0;
+  padding: 0 0.875rem 0.375rem;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  white-space: normal;
+}
+
+#saved-empty {
+  padding: 0 0.875rem 0.625rem;
+  white-space: normal;
+}
+
+#saved-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#saved-panel button {
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#saved-panel button:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  #saved-panel button:hover {
+    background: var(--button-hover);
+  }
+}
+
+#saved-play {
+  gap: 0.375rem;
+}
+
+/* Its cross stands over the stars of the rows, and in the first line also when the rest needs two. */
+#saved-panel #saved-close {
+  position: absolute;
+  top: 0.375rem;
+  right: 0;
+  justify-content: center;
+  width: 3.25rem;
+  padding: 0;
+}
+
+#saved-head svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+/* The picture, the words and the time stand in one button, and the star in the next one. */
+#saved-panel li {
+  display: flex;
+  align-items: center;
+}
+
+/* A camera on its way: as high as a row, with its picture box in the same place. The words come only when it takes long. */
+#saved-panel .is-waiting {
+  gap: 0.75rem;
+  box-sizing: border-box;
+  min-height: 3.25rem;
+  padding: 0 0.5rem 0 0.375rem;
+}
+
+.is-waiting .saved-words {
+  color: var(--quiet);
+  animation: come 200ms ease-out 1s backwards;
+}
+
+#saved-panel .saved-line {
+  flex: 1;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0 0.5rem 0 0.375rem;
+  text-align: left;
+}
+
+/* The camera on the screen: its words say it too. */
+#saved-panel [aria-current="true"] {
+  background: var(--button-hover);
+
+  & .saved-picture {
+    outline: 2px solid var(--camera-dot);
+  }
+
+  & .saved-detail {
+    color: var(--camera-dot);
+  }
+}
+
+/* It has its room before the picture comes, and shows the sign of its kind until then, or when none comes. */
+.saved-picture {
+  flex-shrink: 0;
+  overflow: hidden;
+  width: 4rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  background: var(--button-hover);
+}
+
+.saved-picture svg {
+  display: block;
+  width: 1.375rem;
+  height: 100%;
+  margin: auto;
+  fill: none;
+  stroke: var(--quiet);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.saved-picture :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: come 200ms ease-out;
+}
+
+.saved-picture .is-whole {
+  object-fit: contain;
+}
+
+.saved-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25rem;
+}
+
+/* The second line has its room before the name of the country is here. */
+.saved-line .saved-words {
+  grid-template-rows: 1.25rem 1.25rem;
+}
+
+.saved-words span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-detail {
+  color: var(--quiet);
+}
+
+/* The time, and under it the temperature, which has its room before it comes. */
+.saved-now {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-rows: 1.25rem 1.25rem;
+  min-width: 3.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: right;
+}
+
+.saved-now .temperature {
+  color: var(--quiet);
+  animation: come 200ms ease-out;
+}
+
+/* As wide as "Undo", so the time stays where it is. */
+#saved-panel .saved-star {
+  flex-shrink: 0;
+  justify-content: center;
+  width: 3.25rem;
+  min-height: 3.25rem;
+  padding: 0;
+}
+
+.saved-star svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+}
+
+/* Not saved: the same outline as the star of an open camera. */
+.saved-star.is-empty svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+/* Taken out: it goes when the list closes. */
+:is(.is-out, .is-cleared) .saved-line {
+  opacity: 0.65;
+}
+
+:is(.is-out, .is-cleared) .saved-picture {
+  opacity: 0.5;
+}
+
+/* On a very narrow phone the names need the room. */
+@media (width < 23rem) {
+  #saved-panel :is(.saved-line, .is-waiting) {
+    gap: 0.5rem;
+  }
+
+  .saved-picture {
+    width: 3rem;
+  }
+
+  #saved-panel .saved-star,
+  #saved-panel #saved-close {
+    width: 2.75rem;
+  }
+
+  #saved-head {
+    padding-right: 2.75rem;
+  }
+}

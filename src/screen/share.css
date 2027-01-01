@@ -1,0 +1,52 @@
+/* What the share button says (share.js). The button itself stands in name-line.css. */
+#share .check,
+#share.is-done .nodes {
+  display: none;
+}
+
+#share.is-done .check {
+  display: inline;
+}
+
+/* For a moment, or until the link is copied by hand: it lies over the facts, as the words of each other press (#moment). */
+#share-message {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  background: var(--space);
+  color: var(--text);
+  line-height: 1.25rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+#share-by-hand {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  gap: 0.5rem;
+  background: var(--space);
+  color: var(--text);
+  line-height: 1.25rem;
+}
+
+#share-link {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 1.25rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--button);
+  color: inherit;
+  font: inherit;
+
+  &:focus-visible {
+    outline-width: 1px;
+    outline-offset: 0;
+  }
+}

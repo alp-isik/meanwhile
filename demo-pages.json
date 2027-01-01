@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Globe",
+    "path": "",
+    "note": "The Earth as it is now. After a few quiet seconds it turns by itself. Drag it, throw it, zoom. Rest on a blue dot, and a small picture comes out of it. A press on the dot keeps it while you turn the globe, the two arrows in the bar lead to the next one and back, and a press on the picture opens the camera. The / key searches. The star in the bar lists the saved cameras, here and in every camera. A camera that you looked at before has a purple dot. The globe button in a camera leads to the land around it, and a second press to the whole Earth. About, at the end of the bar, opens beside the Earth: press a line, and the Earth turns to it. The second tab tells the story."
+  },
+  {
+    "name": "The night side",
+    "path": "?view=night",
+    "note": "The lights of the cities under the clouds."
+  },
+  {
+    "name": "Street map",
+    "path": "?view=40.752,-73.985,1.063",
+    "note": "New York from 400 km. Zoom in: the Earth gets dark and goes over into a street map, down to the streets, with a dot for each camera. The globe button leads out: first the land, then the whole Earth."
+  },
+  {
+    "name": "The cameras of Finland",
+    "path": "?view=62,26,1.9",
+    "note": "23 views of lakes, islands and fells. More dots and names show from near."
+  },
+  {
+    "name": "The space station",
+    "path": "#live-space-station",
+    "note": "The live video of NASA. Escape leads to the globe where the station is then: the one dot that moves. The search finds it with ISS."
+  },
+  {
+    "name": "Kilauea",
+    "path": "#kilauea",
+    "note": "A volcano in Hawaii. In the dark its lava glows. The star after its name or the S key saves it. The share button beside that copies its link, or opens the share window of a phone."
+  },
+  {
+    "name": "Paranal",
+    "path": "#paranal",
+    "note": "The Very Large Telescope in the desert of Chile."
+  },
+  {
+    "name": "The Three Peaks",
+    "path": "#three-peaks",
+    "note": "A valley of the Dolomites, by foto-webcam.eu. The picture shows whole, and a click on it opens the page of the camera."
+  },
+  {
+    "name": "Ruka",
+    "path": "#kuusamo-ruka",
+    "note": "A ski hill in the north. The picture is a few minutes old, dark in the night there."
+  },
+  {
+    "name": "Rovaniemi",
+    "path": "#rovaniemi-napapiiri",
+    "note": "A road in a snowy forest on the Arctic Circle, with light by day and by night."
+  },
+  {
+    "name": "Road cameras",
+    "path": "?view=61,9,1.2",
+    "note": "Small quiet dots that show only from near, here in Norway. A search for Oslo, Oulu, Akureyri, Kelowna, Des Moines or Austin opens the nearest one."
+  },
+  {
+    "name": "Several cameras on one spot",
+    "path": "#live-X4P3JK-pIxo",
+    "note": "From far the live videos around Times Square share one dot, over the streets each has its own. The two arrows, or the Left and Right keys, go to the nearest one not seen yet, and back: first these, then the rest of New York."
+  },
+  {
+    "name": "Live video",
+    "path": "#live-tromso",
+    "note": "The harbor of Tromsø as a live video from YouTube. On the globe the filter at the top right shows all, only the photos, only the live videos, or only the webcams of Windy."
+  }
+]

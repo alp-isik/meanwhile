@@ -1,0 +1,136 @@
+/* The round buttons of the bar. The small box that names each one: tips.css. The filter is a button too (kind-switch.css). */
+
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  height: var(--row);
+  padding: 0 1rem 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.button svg {
+  flex-shrink: 0;
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--button-hover);
+  }
+}
+
+/* Every kind of button, and the lines of a list: on a finger it is there with the touch, and it always goes again (press-look.js). It wins
+   over the colors that a kind has of its own. Not :active: that lights a button too when a press only wakes the quiet screen. */
+.is-pressed {
+  border-color: var(--camera-dot) !important;
+  background: var(--button-pressed) !important;
+  transition: none !important;
+}
+
+/* Our own look takes the place of the grey box of a phone, and a quick second press is no zoom. */
+:is(button, .button) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* A round button with only its icon. */
+#bar > .button,
+#walk .button,
+#saved-button {
+  justify-content: center;
+  width: var(--row);
+  padding: 0;
+}
+
+/* The way around: its middle is the middle of the window (--words in page.css). */
+#walk {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--gap-row);
+  margin: 0 var(--air-walk);
+
+  & .button {
+    width: var(--step);
+    height: var(--step);
+  }
+}
+
+/* The tour has its word where the row has room for it. */
+#bar > #tour {
+  gap: 0.25rem;
+  width: var(--tour);
+  font-size: min(0.875rem, 0.37 * var(--row));
+}
+
+@media (48rem < width < 68rem), (width <= 60rem) and (height > 31rem), (width <= 30rem) {
+  #tour > span:not(.tip) {
+    display: none;
+  }
+}
+
+/* While the tour plays, its button is lit, and fills until the next place comes. */
+@property --tour-done {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+#tour.is-on {
+  border-color: var(--camera-dot);
+  background: linear-gradient(
+    90deg,
+    rgb(90 180 255 / 0.3) var(--tour-done),
+    var(--button) var(--tour-done)
+  );
+  color: var(--camera-dot);
+  transition: --tour-done 1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tour.is-on {
+    transition: none;
+  }
+}
+
+#tour .stop {
+  fill: currentColor;
+}
+
+#tour .stop,
+#tour.is-on .way {
+  display: none;
+}
+
+#tour.is-on .stop {
+  display: inline;
+}
+
+/* A button that leads nowhere now. */
+#walk [aria-disabled="true"],
+#back[aria-disabled="true"] {
+  background: none;
+  color: color-mix(in srgb, var(--quiet) 45%, transparent);
+  cursor: default;
+
+  & .tip {
+    display: none;
+  }
+}

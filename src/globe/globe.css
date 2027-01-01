@@ -1,0 +1,367 @@
+/* The globe, and what lies on it: the names of places, the words next to the mouse or a dot, and the name of the space station. */
+
+#globe {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 800ms;
+}
+
+/* The first map of the Earth is here: it comes out of the dark. */
+#globe.is-ready {
+  opacity: 1;
+}
+
+/* A slow line: one quiet word stands there until the Earth does. On a fast one nobody sees it. */
+#loading {
+  position: fixed;
+  inset: 0 0 var(--bar);
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+  pointer-events: none;
+  animation: come 600ms 700ms backwards;
+  transition:
+    opacity 150ms,
+    visibility 150ms;
+}
+
+#globe.is-ready ~ #loading {
+  visibility: hidden;
+  opacity: 0;
+}
+
+#globe.is-ready ~ #names {
+  opacity: 1;
+  animation: come 800ms;
+}
+
+/* Here plus.js draws a plus that lies on the Earth. */
+#globe.is-on-earth {
+  cursor: none;
+}
+
+/* A press opens the dot that stands out. */
+#globe.is-on-dot {
+  cursor: pointer;
+}
+
+#globe.is-held {
+  cursor: grabbing;
+}
+
+#globe:focus-visible {
+  outline-offset: -4px;
+}
+
+/* The dark line of its ring. A canvas shows no shadow inside itself. */
+main:has(> #globe:focus-visible)::after {
+  position: fixed;
+  inset: 4px;
+  border: 2px solid var(--space);
+  content: "";
+  pointer-events: none;
+}
+
+#names {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.875rem;
+  opacity: 0;
+  transition: opacity 150ms;
+  pointer-events: none;
+}
+
+/* A name moves with its place, by transform only. Its point lies in the corner that moves. */
+#names span {
+  position: absolute;
+  top: -0.75em;
+  left: var(--gap);
+  opacity: 0;
+  line-height: 1.5;
+  text-shadow:
+    0 0 2px rgb(0 8 20 / 0.95),
+    0 0 4px rgb(0 8 20 / 0.8),
+    0 0 10px rgb(0 8 20 / 0.7);
+  white-space: nowrap;
+  transition: opacity 200ms;
+  will-change: transform;
+}
+
+#names span::before {
+  position: absolute;
+  top: calc(50% - 1.5px);
+  left: calc(-1 * var(--gap) - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text);
+  content: "";
+}
+
+/* The name of a country stands around its point, quieter than a city, with its letters apart (COUNTRY_SPACING in names.js). */
+#names span.is-country {
+  left: 0;
+  color: color-mix(in srgb, var(--text) 86%, rgb(120 150 190));
+  letter-spacing: 0.14em;
+}
+
+#names span.is-country::before {
+  content: none;
+}
+
+/* A new name comes softly too. */
+@starting-style {
+  #names span {
+    opacity: 0;
+  }
+}
+
+/* The dot of a camera lies there. */
+#names span.is-at-dot::before {
+  visibility: hidden;
+}
+
+/* The camera that showed last: a ring on its dot, and its name in a frame (last-camera.js). Only these two take a press. */
+#last-camera {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  animation: come 300ms;
+  will-change: transform;
+}
+
+#last-camera.is-left {
+  flex-direction: row-reverse;
+}
+
+/* It has a dot of its own, because the real one can be very small from far. The dark line shows it on clouds too. */
+#last-camera i {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 8 20 / 0.5);
+}
+
+#last-camera i::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--opened-dot);
+  content: "";
+}
+
+#last-camera span {
+  overflow: hidden;
+  box-sizing: border-box;
+  max-width: min(14rem, 60vw);
+  padding: 0 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--button-on-bright);
+  line-height: calc(1.75rem - 2px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#last-camera.is-pressed span {
+  background: var(--button-pressed);
+}
+
+/* A thumb is thick. */
+@media (pointer: coarse) {
+  #last-camera::after {
+    position: absolute;
+    inset: -0.375rem;
+    content: "";
+  }
+}
+
+@media (hover: hover) {
+  #last-camera:hover span {
+    border-color: var(--text);
+  }
+}
+
+#place-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.6em;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px rgb(0 8 20 / 1),
+    0 0 12px rgb(0 8 20 / 0.9);
+  white-space: nowrap;
+  transition: opacity 120ms;
+  will-change: transform;
+}
+
+#place-label.is-on {
+  opacity: 1;
+}
+
+#place-label > span {
+  position: relative;
+  top: 14px;
+  left: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+#place-label > span:first-child {
+  grid-column: 1 / -1;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+/* How many cameras share the dot: a line of its own, only where it has words. */
+#place-label > span:last-child {
+  grid-column: 1 / -1;
+}
+
+#place-label.is-left {
+  translate: -100% 0;
+}
+
+#place-label.is-left > span {
+  left: -18px;
+}
+
+/* Next to the dot that a press would open, in a frame as all facts. */
+#place-label.is-for-dot {
+  max-width: min(22rem, 100vw - 1.5rem);
+  padding: 0.35rem 0.7rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--button-on-bright);
+  font-size: 0.875rem;
+  text-shadow: none;
+}
+
+#place-label.is-for-dot > span {
+  position: static;
+  color: var(--quiet);
+}
+
+#place-label.is-for-dot > span:first-child {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+}
+
+/* Over a bright cloud the letters have a shadow, and so the icon has one. */
+#place-label svg {
+  filter: drop-shadow(0 0 2px rgb(0 8 20 / 0.9));
+}
+
+/* A camera is on its way: rings open around its dot, calm as water (press-ring.js), and between two cameras on the dark. They go when a
+   picture comes, and a film covers them. */
+#press-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.is-on-its-way #camera:not([data-shows]) ~ #press-ring {
+  visibility: visible;
+}
+
+#press-ring i {
+  position: absolute;
+  inset: -2.25rem;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 8 20 / 0.5);
+  opacity: 0;
+}
+
+.is-on-its-way #press-ring i {
+  animation: open-ring 1.6s ease-out infinite;
+
+  &:last-child {
+    animation-delay: 0.8s;
+  }
+}
+
+@keyframes open-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* With less motion one ring stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .is-on-its-way #press-ring i:first-child {
+    opacity: 0.8;
+    transform: scale(0.5);
+    animation: none;
+  }
+
+  .is-on-its-way #press-ring i:last-child {
+    animation: none;
+  }
+}
+
+/* The space station says its name by itself for a moment. */
+#station-name {
+  position: fixed;
+  top: 0;
+  left: 0;
+  color: var(--station-dot);
+  font-size: 0.875rem;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px rgb(0 8 20 / 1),
+    0 0 12px rgb(0 8 20 / 0.9);
+  transition: opacity 600ms;
+  white-space: nowrap;
+}
+
+#station-name.is-on {
+  opacity: 1;
+}
+
+/* Without a globe only the words stand there, and say why. */
+.has-no-globe :is(#globe, #loading, #bar > :not(#words)) {
+  display: none;
+}
+
+.has-no-globe #hint {
+  overflow: visible;
+  white-space: normal;
+}

@@ -1,0 +1,409 @@
+/* The window "About", and its quiet link at the end of the bar. */
+
+#about-open {
+  position: relative;
+  justify-self: end;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* More room for a finger than the word has. */
+#about-open::after {
+  position: absolute;
+  inset: -0.375rem -0.75rem -0.75rem -0.5rem;
+  content: "";
+}
+
+@media (hover: hover) {
+  #about-open:hover {
+    color: var(--text);
+  }
+}
+
+/* ---------- The window: beside the Earth, and on a high small window a sheet under it. about.js tells the globe how much it covers. ---------- */
+
+:root {
+  --about: min(25.75rem, 55vw);
+  /* Of the sheet. */
+  --about-height: 46dvh;
+}
+
+#about {
+  position: fixed;
+  inset: var(--edge) var(--side) calc(var(--bar) + 0.5rem) auto;
+  z-index: 5;
+  box-sizing: border-box;
+  width: var(--about);
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--panel);
+  color: var(--text);
+}
+
+#about[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* It lies over the filter, so the keyboard must not find that. The bar under it stays. */
+.is-about-open #yours.is-ready {
+  visibility: hidden;
+}
+
+.about-top {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+#about [role="tablist"] {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: -0.5rem;
+}
+
+#about [role="tab"] {
+  /* With large letters a name needs more than one line. */
+  min-height: 3rem;
+  margin-bottom: -1px;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  cursor: pointer;
+}
+
+#about [aria-selected="true"] {
+  /* The line lies only under the word, not under its room. */
+  background: linear-gradient(var(--text) 0 0) 50% 100% / calc(100% - 1rem) 2px no-repeat;
+  color: var(--text);
+}
+
+#about-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  cursor: pointer;
+}
+
+#about-close svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+@media (hover: hover) {
+  #about :is([role="tab"], #about-close):hover {
+    color: var(--text);
+  }
+}
+
+#about [role="tabpanel"] {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.5rem 1.5rem;
+  scrollbar-color: var(--line) transparent;
+}
+
+.about-first {
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  text-wrap: balance;
+}
+
+#about :is(h2, h3, strong) {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+}
+
+#about :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A name or a date with a "-" in it stays in one line. */
+.about-whole {
+  white-space: nowrap;
+}
+
+/* ---------- What you see: each line turns the Earth ---------- */
+
+#about #about-looks {
+  margin: 1rem -0.75rem 0;
+}
+
+#about-looks button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem 0.5rem 1.875rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  text-align: left;
+  text-wrap: pretty;
+  cursor: pointer;
+}
+
+#about-looks strong {
+  display: block;
+}
+
+#about-looks button::before {
+  position: absolute;
+  top: 1rem;
+  left: 0.75rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--quiet);
+  content: "";
+}
+
+#about-looks [aria-current] {
+  background: rgb(90 180 255 / 0.14);
+}
+
+#about-looks [aria-current]::before {
+  background: var(--camera-dot);
+  box-shadow: none;
+}
+
+#about :is(#about-sun, #about-cloud-day) {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  #about-looks button:hover {
+    background: var(--button-hover);
+  }
+
+  #about-looks [aria-current]:hover {
+    background: rgb(90 180 255 / 0.2);
+  }
+}
+
+/* ---------- What is folded under it ---------- */
+
+#about-folds {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+#about details {
+  border-bottom: 1px solid var(--line);
+}
+
+#about summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+#about summary::-webkit-details-marker {
+  display: none;
+}
+
+#about summary svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: var(--quiet);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+#about [open] > summary svg {
+  rotate: 180deg;
+}
+
+.about-fold {
+  padding: 0.25rem 0 1.25rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  text-wrap: pretty;
+}
+
+.about-fold p + p {
+  margin-top: 0.625rem;
+}
+
+#about .about-fold * + h3 {
+  margin-top: 0.75rem;
+}
+
+.about-fold ul {
+  font-size: 0.875rem;
+}
+
+.about-fold li + li {
+  margin-top: 0.375rem;
+}
+
+/* ---------- The story: one line of time ---------- */
+
+#about #about-story {
+  margin-top: 1.25rem;
+}
+
+#about-story li {
+  position: relative;
+  padding: 0 0 1.75rem 1.625rem;
+}
+
+#about-story li::before {
+  position: absolute;
+  top: 0.6875rem;
+  bottom: -0.6875rem;
+  left: calc(0.3125rem - 1px);
+  width: 2px;
+  background: var(--line);
+  content: "";
+}
+
+#about-story li:last-child::before {
+  display: none;
+}
+
+#about-story li::after {
+  position: absolute;
+  top: 0.375rem;
+  left: 0;
+  box-sizing: border-box;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid var(--quiet);
+  border-radius: 50%;
+  /* The line ends at the ring. */
+  background: var(--space);
+  content: "";
+}
+
+/* Now. */
+#about-story li:last-child::after {
+  border-color: var(--camera-dot);
+  background: var(--camera-dot);
+}
+
+#about-story p {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  text-wrap: pretty;
+}
+
+#about-story img {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin-top: 0.75rem;
+  border-radius: 0.875rem;
+  background: var(--space);
+}
+
+#about-maker {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+/* ---------- Support ---------- */
+
+.about-quiet {
+  margin-top: 0.625rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  text-wrap: pretty;
+}
+
+#about-give {
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+  margin-top: 1.25rem;
+  padding: 0 1.25rem;
+  border-radius: 1.375rem;
+  background: var(--button-pressed);
+  color: var(--text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  #about-give:hover {
+    background: var(--button-hover);
+  }
+}
+
+#about :is([role="tab"], #about-close, [role="tabpanel"], #about-looks button):focus-visible {
+  outline-offset: -3px;
+}
+
+/* A sheet over the bar. */
+@media (width <= 60rem) and (orientation: portrait) {
+  #about {
+    inset: auto 0 var(--bar);
+    width: 100%;
+    height: var(--about-height);
+    border-width: 1px 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+
+  .about-top {
+    padding: 0.25rem 0.5rem 0 var(--side);
+  }
+
+  #about [role="tabpanel"] {
+    padding: 1rem var(--side) 1.25rem;
+  }
+
+  /* What the search finds stands in the same place: the sheet waits behind it, and comes back when it closes. */
+  body:has(#search-results:not([hidden]), #search-message:not(:empty)) #about {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #about[open] {
+    animation: come 200ms ease-out;
+  }
+}

@@ -1,0 +1,284 @@
+/* What the whole page shares: the letters, the colors, the sizes and how they change with the window, the ring of the focus, what
+   only a screen reader says, and what shows only on the globe or only at a camera. Each part of the screen has a css file of its own,
+   next to its script. */
+
+@font-face {
+  font-family: Jost;
+  font-weight: 200 500;
+  font-display: block;
+  src: url("/fonts/jost/jost-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: Jost;
+  font-weight: 200 500;
+  font-display: block;
+  src: url("/fonts/jost/jost-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+/* The whole app is space at night, so there is one set of colors. */
+:root {
+  --space: #030410;
+  --text: #f2f5f8;
+  --quiet: #b4bfcc;
+  --line: rgb(255 255 255 / 0.22);
+  --button: rgb(8 14 28 / 0.55);
+  --button-hover: rgb(30 42 66 / 0.75);
+  --button-pressed: rgb(48 98 146);
+  /* For what may lie on a bright picture with no shade under it. */
+  --button-on-bright: rgb(8 14 28 / 0.82);
+  --panel: rgb(8 14 28 / 0.98);
+  --camera-dot: #5ab4ff;
+  /* A camera that the visitor opened before, as a visited link. Nearly as light as the blue one. */
+  --opened-dot: #a472ff;
+  --station-dot: #fff0d2;
+  --edge: 1.25rem;
+  --air-fact: 0.5rem;
+  --side: max(var(--edge), env(safe-area-inset-left), env(safe-area-inset-right));
+  --top-edge: max(var(--edge), env(safe-area-inset-top));
+  --row: 2.25rem;
+  /* The three buttons in the middle of the bar: back, the globe, next. */
+  --step: var(--row);
+  --walk: calc(3 * var(--step) + 2 * var(--gap-row));
+  /* Their room at both sides, so the three read as one. */
+  --air-walk: 0.5rem;
+  /* The button of the tour has a word beside its icon. */
+  --tour: 4.25rem;
+  --icon: 1.125rem;
+  --glass: 1rem;
+  --gap-row: 0.5rem;
+  /* The bar at the lower edge holds every word and every control. It has one height in every state, and what shows ends over it. */
+  --bar: calc(3.75rem + env(safe-area-inset-bottom));
+  /* Each part has a slot of its own there, so no text moves another part. */
+  --search: 10.5rem;
+  --kind: 6.375rem;
+  --time: 3.375rem;
+  --weather: 8.5rem;
+  --gap-facts: 0.375rem;
+  --corner: 20rem;
+  --filter: min(14rem, 100vw - 2 * var(--side));
+  --open-search: min(24rem, 100vw - 2 * var(--side));
+  /* The words end before the saved list, so the globe button has the exact middle of the window. */
+  --words: calc(
+    50vw - var(--side) - var(--walk) / 2 - var(--row) - 2 * var(--gap-row) - var(--air-walk) -
+      0.75rem
+  );
+  /* The open search lies over what stands after it, so the words and the arrows stay in view. */
+  --open-line: 20rem;
+  /* How far the open line begins before its button. */
+  --open-from: 0rem;
+  color-scheme: dark;
+}
+
+/* A smaller window. */
+@media (width < 90rem) {
+  :root {
+    --edge: 1rem;
+    --air-walk: 0rem;
+    --air-fact: 0.375rem;
+    --gap-row: 0.375rem;
+    --kind: 6.125rem;
+    --corner: 17rem;
+  }
+}
+
+/* The search has room only for its icon. */
+@media (width < 80rem) {
+  :root {
+    --search: var(--row);
+  }
+}
+
+/* The age, or the time until the next place of the tour, keeps its room beside the weather. */
+@media (width < 70rem) {
+  :root {
+    --weather: 6.25rem;
+  }
+}
+
+/* A finger needs more room than a mouse. */
+@media (width <= 60rem), (pointer: coarse) {
+  :root {
+    --row: 2.75rem;
+  }
+}
+
+/* The word of the tour gives its room to the sources. */
+@media (48rem < width < 68rem) {
+  :root {
+    --tour: var(--row);
+  }
+}
+
+/* A low window. */
+@media (width <= 60rem) {
+  :root {
+    --edge: 0.5rem;
+    --gap-row: 0.25rem;
+    --time: 3rem;
+    --weather: 6.25rem;
+    --gap-facts: 0.25rem;
+    --corner: 12.75rem;
+    --words: calc(
+      50vw - var(--side) - var(--walk) / 2 - var(--row) - 2 * var(--gap-row) - 0.375rem
+    );
+    --open-line: 17rem;
+  }
+}
+
+/* It is too narrow for one line: the sources lie under it. */
+@media (width <= 48rem) {
+  :root {
+    --bar: calc(4.75rem + env(safe-area-inset-bottom));
+    --open-search: 18rem;
+    --tour: 4.25rem;
+    --weather: 3rem;
+    --corner: 100%;
+    /* The saved list and the search stand after the arrows. */
+    --words: calc(50vw - var(--side) - var(--walk) / 2 - var(--gap-row) - 0.375rem);
+    --open-from: calc(-1 * (var(--walk) + var(--gap-row)));
+    --open-line: calc(var(--walk) + 2 * var(--row) + 2 * var(--gap-row));
+  }
+}
+
+/* The smallest phone on its side: what the view is needs its whole slot. */
+@media (width <= 37rem) and (height <= 31rem) {
+  :root {
+    --row: 2.5rem;
+    --step: 2.75rem;
+  }
+}
+
+/* A window upright: the words, the buttons and the sources lie under each other. */
+@media (width <= 60rem) and (height > 31rem), (width <= 30rem) {
+  :root {
+    --edge: 1rem;
+    /* The arrows and the globe keep their size, and the other four share the rest. */
+    --step: 2.75rem;
+    --row: min(2.75rem, (100vw - 2 * var(--side) - 3 * var(--step) - 6 * var(--gap-row)) / 4);
+    --tour: var(--row);
+    --words: 100%;
+    --bar: calc(8.625rem + env(safe-area-inset-bottom));
+    --kind: 6.125rem;
+    --open-search: min(24rem, 100vw - 2 * var(--side));
+    /* From the second of the seven buttons to the last one. The five parts of the row have the same gap between them. */
+    --open-from: 0rem;
+    --open-line: calc((3 * (100vw - 2 * var(--side)) + var(--walk)) / 4);
+    --weather: 6.25rem;
+    --corner: 100%;
+  }
+
+  /* They have their own room. */
+  #yours,
+  #saved-panel {
+    --row: 2.75rem;
+  }
+}
+
+/* All seven buttons stay in one row, and so do the facts. */
+@media (width < 24.375rem) {
+  :root {
+    --edge: 0.5rem;
+    --air-fact: 0.25rem;
+    --kind: 5.875rem;
+  }
+}
+
+@media (width < 22.5rem) {
+  :root {
+    --weather: 5.75rem;
+  }
+}
+
+/* A rem is the size of letters in the settings of the browser, so a phone with large letters is a narrow window too. Under 20rem each of
+   the seven buttons has its share of the row, and its icon goes with it. The three in the middle get a bit more. */
+@media (width <= 22rem) {
+  :root {
+    --step: min(2.75rem, (100vw - 2 * var(--side) - 6 * var(--gap-row)) / 6.3);
+    --row: min(2.5rem, (100vw - 2 * var(--side) - 3 * var(--step) - 6 * var(--gap-row)) / 4);
+    --icon: min(1.125rem, 0.45 * var(--row));
+    --glass: min(1rem, 0.4 * var(--row));
+    --weather: 3.75rem;
+  }
+
+  #yours,
+  #saved-panel {
+    --row: 2.5rem;
+  }
+}
+
+/* Two fingers never zoom the page: the buttons would slide out of the window, and nothing on the globe could bring them back. What is
+   longer than its room still scrolls. */
+html {
+  touch-action: pan-x pan-y;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--space);
+  color: var(--text);
+  font:
+    400 1rem/1.5 Jost,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+p,
+h1 {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* A dark line around the ring, so it shows on snow and clouds too. A link in a text always lies on a shade. */
+:is(button, .button):focus-visible {
+  box-shadow: 0 0 0 7px var(--space);
+}
+
+/* Only for a screen reader. */
+#key-message,
+#walk-message,
+#tour-stopped,
+#star-message,
+#saved-message {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What belongs only to the globe, only to a camera, or to a camera and a place that someone searched. An id sets how some of it
+   shows, so this must be stronger. */
+body:not(.is-in-camera) .for-camera,
+body:not(.is-in-camera, .is-at-place) .for-place,
+.is-in-camera .for-globe,
+.is-at-place #hint {
+  display: none !important;
+}

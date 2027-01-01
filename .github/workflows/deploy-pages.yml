@@ -1,0 +1,127 @@
+# Builds the app and puts it on GitHub Pages.
+# It runs on every push to main, and when you start it: the Actions tab, "Deploy to GitHub Pages",
+# "Run workflow". It also runs once a day, to find the cameras and live videos that do not work: tools/check-cameras.js writes them to
+# down.json, and the site hides them. And it runs once an hour while it is day in Japan, for the new pictures of its national parks:
+# tools/copy-parks.js. Each run takes these pictures, and the new orbit of the space station: tools/build-orbit.js.
+# "Follow the world" (refresh.yml) starts it too, after its commit of each month. A push that changes only docs does not run it.
+# GitHub switches the runs by the clock off when a public repo has no activity for 60 days: the Actions tab switches them on again.
+# The checks run first (known holes in the packages, format, lint, tests), so a push that fails one does not go live.
+# Pages needs a public repo (on a private repo it needs a paid plan), and in Settings > Pages,
+# the source must be "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "devlog/**"
+  schedule:
+    # The daily run, at 13:23 in Japan. The step that checks the cameras knows it by this line, so change both.
+    - cron: "23 4 * * *"
+    # 05:12 to 18:12 in Japan, without the hour of the daily run. The new pictures are there 3 minutes after the hour.
+    - cron: "12 0-3,5-9,20-23 * * *"
+  workflow_dispatch:
+
+# Each job gets only the rights it needs. The build runs npm packages, so it cannot deploy.
+permissions:
+  contents: read
+
+# Only one deploy at a time. A new one waits for the one that runs, or a push would throw the daily check away. When more pushes come in
+# that time, GitHub keeps only the newest one waiting.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Only what goes into the page. The tools of the developer stay out. A new hole stops a push, and only warns in the runs by the clock.
+      - run: npm audit --omit=dev --audit-level=high
+        continue-on-error: ${{ github.event_name != 'push' }}
+      # A run by the clock has the code of the last push, and a docs file with a wrong format must not stop it.
+      - run: npm run lint
+        if: github.event_name != 'schedule'
+      - run: npm run format:check
+        if: github.event_name != 'schedule'
+      - run: npm test
+      - run: npm run build
+      - id: pages
+        uses: actions/configure-pages@v6
+      # The site always has a down.json: the one of the last check, or an empty one before the first check. When the site does not answer
+      # with it, the job stops and the site stays as it is. An empty one would bring all dead cameras back, and forget since when each is dead.
+      - name: Take the last down.json from the site
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          echo '{"checkedAt":null,"hidden":[],"failing":{}}' > dist/down.json
+          status=$(curl --silent --show-error --location --retry 3 --retry-all-errors --max-time 60 --output last.json \
+            --write-out '%{http_code}' "$SITE/down.json") || status="nothing"
+          if [ "$status" = 200 ] && jq --exit-status '.hidden and .failing' last.json > /dev/null; then
+            mv last.json dist/down.json
+          elif [ "$status" = 200 ]; then
+            echo "::warning::The last down.json cannot be read, so the check of the cameras starts from nothing."
+          elif [ "$status" != 404 ]; then
+            echo "::error::The site answers $status for its down.json. It stays as it is: run this job again."
+            exit 1
+          fi
+      # A camera without a new picture keeps the last one of the site. When this step fails, the site goes on without some of these
+      # pictures until the next run, and that stops no deploy.
+      - name: Copy the pictures of the national parks of Japan
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+        run: node tools/copy-parks.js dist "$SITE"
+      # Not on a push, and not each hour. It asks no more after 15 minutes and writes what it knows. The last file stays when it fails, and a failed check stops no deploy.
+      - name: Check the cameras
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 4 * * *'
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
+        run: node tools/check-cameras.js dist/down.json
+      # Without an answer of NASA the newest orbit stays that the site or public/ has, and that stops no deploy.
+      - name: Take the orbit of the space station
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+        run: node tools/build-orbit.js dist/station.json "$SITE/station.json"
+      # The deploy of alp.isik.no takes the app from this one file (scripts/apps/assemble.js in the repo alp-isik).
+      - name: Pack all files of the page into one file next to them
+        run: |
+          tar --create --gzip --file "$RUNNER_TEMP/built.tar.gz" --directory dist .
+          mv "$RUNNER_TEMP/built.tar.gz" dist/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  # A separate job, so the upload is listed before the deploy looks for it.
+  # With upload and deploy in one job, the deploy sometimes found no files
+  # (actions/deploy-pages issue 451).
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,208 @@
+# Follows the world: once a month it makes the borders, the names of the countries, the towns and the lists of cameras again from their
+# open sources, runs all checks, puts the new files on main and starts "Deploy to GitHub Pages".
+# By hand: the Actions tab, "Follow the world", "Run workflow". A file that changed more than its limits (tools/world-guards.js) stays as it
+# was. Look at the change, and when it is right, write its name at "accept".
+# The site never gets worse here: only files that pass all checks go to main, and when anything fails, the last good site stays.
+# What stayed old and why stands in an issue, and GitHub mails it to the owner. The issue closes when all files follow again.
+# GitHub switches runs by the clock off when a public repo has no activity for 60 days. Each run commits the day on which it looked at the
+# sources (src/data/world-checked.json), also when nothing in the world changed.
+name: Follow the world
+
+on:
+  schedule:
+    - cron: "37 2 2 * *"
+    # The second try, two weeks later. It ends at once when the first one could read all sources.
+    - cron: "37 2 16 * *"
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: "Sets that may change over their limits: borders, countries, places, codes"
+        default: ""
+
+# Each job gets only the rights it needs. The first one runs npm packages, so it can write nothing.
+permissions: {}
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+env:
+  CHECKED: src/data/world-checked.json
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      is-due: ${{ steps.due.outputs.is-due }}
+      stayed: ${{ steps.report.outputs.stayed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Is it time
+        id: due
+        run: |
+          oldest=$(jq --raw-output '[.sources[]] | min' "$CHECKED")
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [[ "$oldest" > "$(date --utc --date='20 days ago' +%F)" ]]; then
+            echo "All sources were read on $oldest or later."
+            echo "is-due=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "is-due=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v7
+        if: steps.due.outputs.is-due == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        if: steps.due.outputs.is-due == 'true'
+      - name: Make the files about the world
+        if: steps.due.outputs.is-due == 'true'
+        env:
+          ACCEPT: ${{ inputs.accept }}
+        run: node tools/refresh-world.js --accept="$ACCEPT" --report="$RUNNER_TEMP/stayed.md"
+      # The check of a new camera looks at its picture with these two.
+      - name: Get Pillow and ffmpeg
+        if: steps.due.outputs.is-due == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: sudo apt-get update && sudo apt-get install --yes python3-pil ffmpeg
+      # A failed list of cameras does not hold the world back.
+      - name: Make the lists of cameras
+        id: lists
+        if: steps.due.outputs.is-due == 'true'
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          MESSAGE_FILE: ${{ runner.temp }}/lists.txt
+          GEORGIA_KEY: ${{ secrets.GEORGIA_KEY }}
+        run: node tools/refresh-lists.js
+      - name: Put the old lists of cameras back
+        if: steps.lists.outcome != 'success' && steps.lists.outcome != 'skipped'
+        run: |
+          git checkout -- src/cameras src/films
+          git clean --force -d src/cameras src/films
+          rm --force "$RUNNER_TEMP/lists.txt"
+          echo "- The lists of cameras: tools/refresh-lists.js failed, its log is in the run." >> "$RUNNER_TEMP/stayed.md"
+      # Format, lint, all tests and the build. What fails them goes back to its old files, and the rest comes in.
+      - name: Count the lists, and keep the files that pass all checks
+        if: steps.due.outputs.is-due == 'true'
+        timeout-minutes: 45
+        run: |
+          node tools/count-lists.js
+          node tools/keep-good-files.js --report="$RUNNER_TEMP/stayed.md"
+      - name: Pack what changed
+        if: steps.due.outputs.is-due == 'true'
+        run: |
+          git add --all
+          git diff --cached --stat
+          git diff --cached --binary > "$RUNNER_TEMP/world.patch"
+          touch "$RUNNER_TEMP/lists.txt"
+      - uses: actions/upload-artifact@v7
+        if: steps.due.outputs.is-due == 'true'
+        with:
+          name: world
+          path: |
+            ${{ runner.temp }}/world.patch
+            ${{ runner.temp }}/lists.txt
+          retention-days: 30
+      - name: Tell what stayed old
+        id: report
+        if: always() && steps.due.outputs.is-due == 'true'
+        run: |
+          mark=$(openssl rand -hex 16)
+          touch "$RUNNER_TEMP/stayed.md"
+          { echo "stayed<<$mark"; cat "$RUNNER_TEMP/stayed.md"; echo "$mark"; } | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+
+  # Runs no package and no script of the repo, because it may write.
+  commit:
+    needs: refresh
+    if: needs.refresh.outputs.is-due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v8
+        with:
+          name: world
+          path: ${{ runner.temp }}
+      - name: Commit to main
+        id: commit
+        run: |
+          # A second run on the same day may have nothing to say.
+          if [ ! -s "$RUNNER_TEMP/world.patch" ]; then
+            exit 0
+          fi
+          git config user.name "Alp Işık"
+          git config user.email "alp@isik.no"
+          git apply --index --3way --include='src/*' --include='public/*' --include='README.md' "$RUNNER_TEMP/world.patch"
+          month=$(date --utc +%Y-%m)
+          # The lists of cameras are a commit of their own: its message is the reason on the page of the removed cameras.
+          if [ -s "$RUNNER_TEMP/lists.txt" ] && ! git diff --cached --quiet -- src/cameras src/films; then
+            git commit --file "$RUNNER_TEMP/lists.txt" -- src/cameras src/films
+          fi
+          if git diff --cached --quiet; then
+            echo "Only the lists of cameras changed."
+          elif [ "$(git diff --cached --name-only)" = "$CHECKED" ]; then
+            git commit --message "Look at the sources of the world in $month: nothing new came in"
+          else
+            git commit --message "Follow the world: borders, countries and towns of $month"
+          fi
+          git push origin HEAD:main || { git pull --rebase origin main && git push origin HEAD:main; }
+          echo "is-new=true" >> "$GITHUB_OUTPUT"
+      # A push of a job starts no other job.
+      - name: Put it online
+        if: steps.commit.outputs.is-new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  # Uses no action of others, so it can still tell when one of them is gone.
+  tell:
+    needs: [refresh, commit]
+    if: always() && (needs.refresh.result != 'success' || needs.refresh.outputs.is-due == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Some files do not follow the world
+      STAYED: ${{ needs.refresh.outputs.stayed }}
+      RESULTS: "${{ needs.refresh.result }} ${{ needs.commit.result }}"
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Keep one issue
+        run: |
+          issue=$(gh issue list --state open --author "app/github-actions" --limit 100 --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ "$RESULTS" = "success success" ] && [ -z "$STAYED" ]; then
+            if [ -n "$issue" ]; then
+              gh issue close "$issue" --comment "All files follow the world again: $RUN"
+            fi
+            exit 0
+          fi
+          {
+            echo "The run of $(date --utc +%F) left something as it was. The site goes on with the last good files."
+            echo
+            if [ "$RESULTS" != "success success" ]; then
+              echo "- The run did not end well (make the files, commit: $RESULTS)."
+            fi
+            echo "$STAYED"
+            echo
+            echo "The log: $RUN"
+          } > body.md
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --body-file body.md --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi

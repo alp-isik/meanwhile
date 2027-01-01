@@ -1,0 +1,313 @@
+<dialog id="about" aria-label="About Meanwhile">
+  <div class="about-top">
+    <div role="tablist" aria-label="About Meanwhile">
+      <button id="look-tab" type="button" role="tab" aria-controls="look-panel" autofocus>
+        What you see
+      </button>
+      <button id="story-tab" type="button" role="tab" aria-controls="story-panel">The story</button>
+      <button id="support-tab" type="button" role="tab" aria-controls="support-panel">
+        Support
+      </button>
+    </div>
+    <button id="about-close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      <span class="tip" aria-hidden="true">Close</span>
+    </button>
+  </div>
+
+  <div id="look-panel" role="tabpanel" aria-labelledby="look-tab" tabindex="0">
+    <p class="about-first">
+      The real Earth, as it is right now. Press a line, and the Earth turns to it.
+    </p>
+    <ul id="about-looks">
+      <li>
+        <button type="button" data-look="dots">
+          <strong>The blue dots</strong>
+          <span id="about-count"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="day">
+          <strong>Day and night</strong>
+          <span
+            >Where the sun stands this second: overhead at
+            <span id="about-sun" class="about-whole"></span>.</span
+          >
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="clouds">
+          <strong>The clouds</strong>
+          <span id="about-clouds"
+            >Real, from the newest satellite photo of each place, of
+            <span id="about-cloud-day" class="about-whole"></span>. The satellite needs a day for
+            the whole Earth.</span
+          ><span id="about-no-clouds"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="lights">
+          <strong>The city lights</strong>
+          <span>A map that NASA made in 2016: where cities shine, not which lamps are on now.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="sun">
+          <strong>The sun</strong>
+          <span>In its true place, 3 times wider than in the real sky.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="moon">
+          <strong>The moon</strong>
+          <span>In its true place too, with the phase it has now.</span>
+        </button>
+      </li>
+    </ul>
+    <div id="about-folds">
+      <details>
+        <summary>
+          Whose cameras are these?
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </summary>
+        <div class="about-fold">
+          <p>
+            Road offices, weather services, volcano watchers and observatories. They share their
+            photos with everybody. You see the newest photo, and how old it is when its owner says
+            so. Most live videos come from YouTube, and open at once in its player.
+          </p>
+          <p class="for-windy">
+            More dots come from Windy, a weather service that people give their webcams to: when you
+            zoom in, or at once when you choose "Webcams" at the top right. They open in its own
+            player and show the last 24 hours, not now.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>
+          Your data
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </summary>
+        <div class="about-fold">
+          <p>
+            There is no account, no cookie of ours and no counting of visitors. Your saved cameras,
+            the addresses of the last 5,000 that you looked at, small pictures of the videos of the
+            newest ones and your choices stay in this browser. The purple dots are the ones that you
+            looked at: "Clear" in the list behind the star forgets them. The app never asks where
+            you are.
+          </p>
+          <p>
+            The page itself comes from GitHub Pages. Your browser asks NASA, EOX, OpenFreeMap,
+            Open-Meteo and the owner of the camera you look at for their pictures and data, so they
+            see your internet address, as with every web page.
+          </p>
+          <p>
+            When a live video opens, YouTube gets your internet address and data from your browser:
+            see its
+            <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">terms</a> and
+            the
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener"
+              >privacy policy of Google</a
+            >. Before that, only small still pictures load from there: of a live video whose small
+            picture you look at on the globe, and of those that you saved or saw last, when you open
+            the list of your saved cameras.
+          </p>
+          <p>
+            A camera of feratel, most of them in the Alps, opens in a player that loads from
+            feratel.com, so feratel then sees your internet address. Its
+            <a href="https://www.feratel.com/en/imprint" target="_blank" rel="noopener">imprint</a>
+            says who it is.
+          </p>
+          <p class="for-windy">
+            A webcam of Windy opens in a player that loads from windy.com, so Windy then sees your
+            internet address, and its
+            <a href="https://account.windy.com/agreements/windy-webcams-api-terms-of-use">terms</a>
+            count. The question which of its webcams stand in your window goes through a small
+            server of ours at Cloudflare. It keeps the answer for 5 minutes, and nothing about you.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>
+          More about the Earth
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </summary>
+        <div class="about-fold">
+          <h3>Land and sea</h3>
+          <p>Satellite pictures of NASA, put together from many clear days.</p>
+          <h3>Snow</h3>
+          <p>
+            It comes from the photo of the clouds. Where it is too dark for that photo, you see the
+            usual snow and sea ice of this month.
+          </p>
+          <h3>From near</h3>
+          <p>
+            Zoom in, and sharper land comes. The finest is from the
+            <span class="about-whole">Sentinel-2</span> satellites, in pictures of 2016. The clouds
+            go, so you can see the ground. At night it lies in moonlight, also when the real moon is
+            down.
+          </p>
+          <h3>Borders</h3>
+          <p>
+            The lines between the countries are those of Natural Earth, a public map of the world. A
+            dashed line is a border that not everyone agrees on.
+          </p>
+          <h3>The stars</h3>
+          <p>The Milky Way is in its true place, but the single stars are invented.</p>
+          <h3>The space station</h3>
+          <p>
+            The small warm dot that floats outside of the globe is the International Space Station,
+            over the place where it is right now, usually to some ten kilometers. It really flies
+            420 km up: here it stands more than twice as high, so you can find it. Press it for the
+            live video of NASA.
+          </p>
+          <h3>The weather</h3>
+          <p>
+            The temperature and the sky at a place come from Open-Meteo. Weather models work them
+            out for now, so they can differ a little from what the camera sees.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>
+          All sources and licenses
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </summary>
+        <div class="about-fold">
+          <ul>
+            <li>
+              Earth, city lights and clouds:
+              <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>, part of NASA's Earth Science
+              Data and Information System (ESDIS)
+            </li>
+            <li>
+              Finest land: <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services
+              GmbH, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contains
+              modified Copernicus Sentinel data 2016.
+            </li>
+            <li>
+              Street map:
+              <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>,
+              ODbL, with the layers of <a href="https://openmaptiles.org/">OpenMapTiles</a>, served
+              by <a href="https://openfreemap.org/">OpenFreeMap</a> and drawn by
+              <a href="https://maplibre.org/">MapLibre</a>
+            </li>
+            <li>
+              Moon:
+              <a href="https://svs.gsfc.nasa.gov/4720">NASA's Scientific Visualization Studio</a>
+            </li>
+            <li>
+              Snow of each month: ERA5,
+              <a href="https://climate.copernicus.eu/">Copernicus Climate Change Service</a>,
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with coasts of
+              <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+            </li>
+            <li>
+              Borders: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain
+            </li>
+            <li>
+              Weather: <a href="https://open-meteo.com/">Open-Meteo</a>,
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            </li>
+            <li>
+              Names of places: <a href="https://www.geonames.org/">GeoNames</a>,
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            </li>
+            <li>
+              Where the space station is: <a href="https://www.nasa.gov/spot-the-station/">NASA</a>
+            </li>
+            <li>
+              Letters: <a href="https://github.com/indestructible-type/Jost">Jost</a> by The Jost
+              Project Authors, <a href="./fonts/jost/OFL.txt">SIL Open Font License 1.1</a>
+            </li>
+            <li>Drawing: <a href="https://threejs.org/">three.js</a>, MIT</li>
+            <li>
+              Live videos in Firefox: <a href="https://github.com/video-dev/hls.js">hls.js</a>,
+              Apache 2.0
+            </li>
+          </ul>
+          <h3>The cameras</h3>
+          <ul id="about-sources"></ul>
+          <h3 class="for-windy">The webcams of Windy</h3>
+          <p class="for-windy">
+            <a href="https://www.windy.com/">windy.com</a>,
+            <a href="https://account.windy.com/agreements/windy-webcams-api-terms-of-use"
+              >its terms</a
+            >
+          </p>
+          <h3>The live videos</h3>
+          <ul id="about-films"></ul>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div id="story-panel" role="tabpanel" aria-labelledby="story-tab" tabindex="0" hidden>
+    <p class="about-first">It began as a clock.</p>
+    <ol id="about-story">
+      <li>
+        <p>February 2026</p>
+        <h2>A clock over the sea</h2>
+        <p>
+          At first there was only a clock, over a video of a beach. The same waves, again and again.
+        </p>
+      </li>
+      <li>
+        <p>November</p>
+        <h2>The weather came in</h2>
+        <p>
+          The beach became a drawing that knew the real weather. When it rained in your city, it
+          rained on the screen.
+        </p>
+        <img
+          src="./story/drawn-beach.webp"
+          alt="A beach drawn in large blocks of color: a palm, the sea, and a low sun in a red sky"
+          width="720"
+          height="405"
+          loading="lazy"
+        />
+      </li>
+      <li>
+        <p>December</p>
+        <h2>Seven painted cities</h2>
+        <p>
+          Then came paintings of cities such as Tokyo, Istanbul and Paris, each with its real light
+          and weather. But every new city needed a new painting, so the world grew slowly.
+        </p>
+        <img
+          src="./story/painted-cities.webp"
+          alt="Four paintings: a temple and a red tower in Tokyo, Istanbul at dusk, the Eiffel Tower in autumn, and the Harbour Bridge in Sydney at sunset"
+          width="720"
+          height="405"
+          loading="lazy"
+        />
+      </li>
+      <li>
+        <p>Now</p>
+        <h2>The real thing</h2>
+        <p>
+          Cameras all over the world already show the real places, live. So the paintings went, and
+          the real Earth came, with a blue dot for each camera.
+        </p>
+      </li>
+    </ol>
+    <p id="about-maker">
+      Made by <a href="https://alp.isik.no/" target="_blank" rel="noopener">Alp Işık</a>.
+    </p>
+  </div>
+
+  <div id="support-panel" role="tabpanel" aria-labelledby="support-tab" tabindex="0" hidden>
+    <p class="about-first">Meanwhile is free for everybody, with no ads.</p>
+    <p class="about-quiet">
+      If it gives you something, you can give something back. Any amount helps to keep it going. If
+      you do not, nothing changes for you.
+    </p>
+    <a
+      id="about-give"
+      href="https://www.paypal.com/paypalme/alpisikno"
+      target="_blank"
+      rel="noopener"
+      >Support with PayPal</a
+    >
+  </div>
+</dialog>

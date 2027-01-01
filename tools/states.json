@@ -1,0 +1,274 @@
+[
+  {
+    "name": "the globe at rest",
+    "page": "/",
+    "do": ["wait #yours.is-ready"]
+  },
+  {
+    "name": "the mouse on UTC",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "hover #utc"]
+  },
+  {
+    "name": "the sources of the globe, whole",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "hover #globe-credit"]
+  },
+  {
+    "name": "the finest land",
+    "page": "/?view=48.86,2.35,0.004",
+    "do": ["wait #yours.is-ready"]
+  },
+  {
+    "name": "photos only",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "click #kinds-button", "click #show-pictures"]
+  },
+  {
+    "name": "live videos only",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "click #kinds-button", "click #show-films"]
+  },
+  {
+    "name": "webcams only",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "click #kinds-button", "click #show-webcams"]
+  },
+  {
+    "name": "the filter is open",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "click #kinds-button", "wait #show-all"]
+  },
+  {
+    "name": "search open",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "click #search-text", "type paris", "wait #search-results li"]
+  },
+  {
+    "name": "search finds nothing",
+    "page": "/",
+    "do": [
+      "wait #yours.is-ready",
+      "click #search-text",
+      "type qqqqqqqq",
+      "wait #search-message:not(:empty)"
+    ]
+  },
+  {
+    "name": "a place without a camera",
+    "page": "/",
+    "do": [
+      "wait #yours.is-ready",
+      "click #search-text",
+      "type timbuktu",
+      "wait #search-results li",
+      "key Enter",
+      "wait body.is-at-place"
+    ]
+  },
+  {
+    "name": "a place with a camera",
+    "page": "/",
+    "do": [
+      "wait #yours.is-ready",
+      "click #search-text",
+      "type tromso",
+      "wait #search-results li",
+      "key Enter",
+      "wait body.is-in-camera"
+    ]
+  },
+  {
+    "name": "the tour with its words",
+    "page": "/",
+    "do": [
+      "wait #yours.is-ready",
+      "click #tour",
+      "wait #tour-message:not(:empty)",
+      "wait body.is-in-camera #share"
+    ]
+  },
+  {
+    "name": "the sunrise tour",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "click #sunrise", "wait body.is-in-camera #share"]
+  },
+  {
+    "name": "no saved camera",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "click #saved-button", "wait #saved-empty"]
+  },
+  {
+    "name": "three saved cameras",
+    "page": "/",
+    "do": [
+      "eval localStorage.setItem(\"meanwhile-saved\", JSON.stringify([\"paranal\",\"three-peaks\",\"teide\"])); setTimeout(() => location.reload())",
+      "wait #saved-count:not(:empty)",
+      "click #saved-button",
+      "wait #saved-list li"
+    ]
+  },
+  {
+    "name": "a saved camera taken out",
+    "page": "/",
+    "do": [
+      "eval localStorage.setItem(\"meanwhile-saved\", JSON.stringify([\"paranal\",\"three-peaks\",\"teide\"])); setTimeout(() => location.reload())",
+      "wait #saved-count:not(:empty)",
+      "click #saved-button",
+      "click #saved-list li button:last-of-type"
+    ]
+  },
+  {
+    "name": "About open",
+    "page": "/",
+    "do": ["wait #yours.is-ready", "click #about-open", "wait #about"]
+  },
+  {
+    "name": "a photo",
+    "page": "/#rovaniemi-napapiiri",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "the sources of a photo, whole",
+    "page": "/#rovaniemi-napapiiri",
+    "do": ["wait body.is-in-camera #share", "hover #camera-credit"]
+  },
+  {
+    "name": "a photo with a short source",
+    "page": "/#paranal-desert",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "a photo with a long source",
+    "page": "/#laugara",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "a photo that shows whole",
+    "page": "/#three-peaks",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "a road with a short name",
+    "page": "/#road-norway-1629007-1",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "a road with a long name",
+    "page": "/#road-ontario-376",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "an open live video",
+    "page": "/#road-mississippi-hat1-030101",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "a YouTube video with a short name",
+    "page": "/#live-tromso",
+    "do": [
+      "wait #film iframe",
+      "eval dispatchEvent(new MessageEvent(\"message\", { source: document.querySelector(\"#film iframe\").contentWindow, origin: \"https://www.youtube-nocookie.com\", data: '{\"event\":\"onStateChange\",\"info\":1}' }))"
+    ]
+  },
+  {
+    "name": "a YouTube video with a long name",
+    "page": "/#live-qJTtV3jTWzI",
+    "do": [
+      "wait #film iframe",
+      "eval dispatchEvent(new MessageEvent(\"message\", { source: document.querySelector(\"#film iframe\").contentWindow, origin: \"https://www.youtube-nocookie.com\", data: '{\"event\":\"onStateChange\",\"info\":1}' }))"
+    ]
+  },
+  {
+    "name": "a YouTube video with a long source",
+    "page": "/#live-c8lKTziTXlc",
+    "do": [
+      "wait #film iframe",
+      "eval dispatchEvent(new MessageEvent(\"message\", { source: document.querySelector(\"#film iframe\").contentWindow, origin: \"https://www.youtube-nocookie.com\", data: '{\"event\":\"onStateChange\",\"info\":1}' }))"
+    ]
+  },
+  {
+    "name": "that source, whole",
+    "page": "/#live-c8lKTziTXlc",
+    "do": [
+      "wait #film iframe",
+      "eval dispatchEvent(new MessageEvent(\"message\", { source: document.querySelector(\"#film iframe\").contentWindow, origin: \"https://www.youtube-nocookie.com\", data: '{\"event\":\"onStateChange\",\"info\":1}' }))",
+      "hover #camera-credit"
+    ]
+  },
+  {
+    "name": "a YouTube video that does not play",
+    "page": "/#live-tromso",
+    "do": [
+      "wait #film iframe",
+      "eval dispatchEvent(new MessageEvent(\"message\", { source: document.querySelector(\"#film iframe\").contentWindow, origin: \"https://www.youtube-nocookie.com\", data: '{\"event\":\"onError\",\"info\":150}' }))"
+    ]
+  },
+  {
+    "name": "a webcam",
+    "page": "/#windy-1793912935",
+    "do": ["wait #film iframe"]
+  },
+  {
+    "name": "About beside a YouTube video",
+    "page": "/#live-tromso",
+    "do": ["wait #film iframe", "click #about-open"]
+  },
+  {
+    "name": "link copied",
+    "page": "/#rovaniemi-napapiiri",
+    "do": [
+      "wait body.is-in-camera #share",
+      "eval Object.defineProperty(navigator, \"share\", { value: undefined }); Object.defineProperty(navigator, \"clipboard\", { value: { writeText: async () => {} } })",
+      "click #share",
+      "wait #share-message:not(:empty)"
+    ]
+  },
+  {
+    "name": "link to copy by hand",
+    "page": "/#rovaniemi-napapiiri",
+    "do": [
+      "wait body.is-in-camera #share",
+      "eval Object.defineProperty(navigator, \"share\", { value: undefined }); Object.defineProperty(navigator, \"clipboard\", { value: { writeText: () => Promise.reject(new Error()) } })",
+      "click #share",
+      "wait #share-by-hand"
+    ]
+  },
+  {
+    "name": "the next camera",
+    "page": "/#rovaniemi-napapiiri",
+    "do": [
+      "wait body.is-in-camera #share",
+      "wait #walk-next[aria-disabled=false]",
+      "click #walk-next"
+    ]
+  },
+  {
+    "name": "a slow network",
+    "page": "/?line=slow#paranal",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "no network",
+    "page": "/#rovaniemi-napapiiri",
+    "do": [
+      "wait body.is-in-camera #share",
+      "eval Object.defineProperty(navigator, \"onLine\", { value: false }); dispatchEvent(new Event(\"offline\"))"
+    ]
+  },
+  {
+    "name": "a picture that does not come",
+    "page": "/?broken=pictures#paranal",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "a camera that is down",
+    "page": "/#muonio",
+    "do": ["wait body.is-in-camera #share"]
+  },
+  {
+    "name": "a wrong address",
+    "page": "/#live-nothing-here",
+    "do": ["wait #yours.is-ready"]
+  }
+]

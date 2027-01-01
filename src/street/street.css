@@ -1,0 +1,138 @@
+/* The street map lies under the canvas of the globe, and its credit in the line of the others. */
+
+#street {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: 100dvh;
+  pointer-events: none;
+}
+
+html:not(.shows-street) .for-street,
+.shows-street :is(#earth-credit, .for-deep-land) {
+  display: none;
+}
+
+/* It is the first one of the line, except after the words of Windy. */
+@media (width > 48rem) {
+  .shows-street body:not(.has-windy) #street-credit::before {
+    content: none;
+  }
+}
+
+/* The map must name its sources, and a phone has little room beside the time: they come first, and the weather ends with dots. A press
+   shows all of it. */
+@media (width <= 48rem) {
+  #globe-credit > #street-credit {
+    order: -2;
+  }
+
+  #corner > #globe-credit > #street-credit::before {
+    content: none;
+  }
+
+  .shows-street #corner > #globe-credit > .weather-credit {
+    overflow: clip;
+    flex-shrink: 1;
+    min-width: 0;
+    text-overflow: ellipsis;
+
+    &::before {
+      content: "\00b7\00a0";
+    }
+  }
+}
+
+/* On a phone the map has a line of its own, so its sources and the words of Windy can be read at once. It stands there without Windy
+   too: dots that come in do not move it. The weather stands alone under it, and with Windy in the whole text. */
+@media (width <= 35rem) and (height > 31rem), (width <= 30rem) {
+  .shows-street #corner > #globe-credit {
+    flex-wrap: wrap;
+    gap: 0;
+    /* Two lines around the middle of one, so UTC and "About" stay where they are. */
+    align-self: center;
+    margin-block: -0.4375rem;
+    line-height: 1rem;
+  }
+
+  #corner > #globe-credit > #street-credit {
+    flex: 0 0 100%;
+    /* Its line is 15.3 times as long as its letters are high, and UTC stands after it. */
+    font-size: min(0.75rem, (100vw - 2 * var(--side) - 9.125rem) / 15.3);
+  }
+
+  .shows-street #corner > #globe-credit > span:not(.more)::before {
+    content: none;
+  }
+
+  /* A finger on the line under it means that line. */
+  #corner > #globe-credit > #street-credit a::before {
+    inset: 0;
+  }
+
+  .shows-street #corner > #globe-credit > .more {
+    bottom: 1.5625rem;
+  }
+
+  .shows-street .has-windy #globe-credit {
+    & > .weather-credit {
+      display: none;
+    }
+
+    &.is-all > .more {
+      display: block;
+
+      & .if-hidden {
+        display: inline;
+      }
+    }
+  }
+}
+
+/* Large letters: UTC is not there. */
+@media (width < 18rem) {
+  #corner > #globe-credit > #street-credit {
+    font-size: min(0.75rem, (100vw - 2 * var(--side) - 2.875rem) / 15.3);
+  }
+}
+
+/* On a phone on its side it is the third line. The letters are as large as the room between the tour and the edge allows, also beside a
+   notch. */
+@media (48rem < width <= 60rem) and (height <= 31rem) {
+  .shows-street #corner {
+    padding-left: 0;
+  }
+
+  .shows-street #corner > #globe-credit {
+    flex-flow: column nowrap;
+    gap: 0;
+    align-items: flex-end;
+    justify-content: flex-start;
+    margin: -0.1875rem 0 -0.625rem;
+    padding: 0;
+    font-size: min(0.6875rem, var(--room) / 15.3);
+    line-height: 0.9375rem;
+
+    & > #street-credit {
+      order: 1;
+    }
+
+    & > span:not(.more)::before {
+      content: none;
+    }
+
+    & > #street-credit a::before {
+      inset: 0;
+    }
+  }
+
+  .shows-street .has-windy #corner > #globe-credit {
+    margin-top: 0.125rem;
+
+    & > .windy-words {
+      flex: none;
+      margin: 0;
+      font-size: inherit;
+    }
+  }
+}

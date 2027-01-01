@@ -1,0 +1,428 @@
+/* The bar at the lower edge: the same one on the globe, at a place and over every kind of camera. From left to right: the words,
+   the saved list (saved.css), the two arrows with the globe between them in the exact middle, the search, random and the tour
+   (buttons.css), and who made what is on the screen (credits.css). Here stand the bar itself and its words: the name, the facts and the
+   note. The buttons beside the name have name-line.css. */
+
+#bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-row);
+  box-sizing: border-box;
+  height: var(--bar);
+  padding: 0 var(--side) env(safe-area-inset-bottom);
+  /* The picture goes on under it, and may have large letters there: nothing shines through. */
+  background: var(--space);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+/* The place in one line, and the facts under it. */
+#words {
+  position: relative;
+  display: grid;
+  flex: 0 0 var(--words);
+  grid-template: 1.5rem 1.25rem / minmax(0, 1fr);
+  row-gap: 0.125rem;
+  min-width: 0;
+  margin: 0 0.75rem 0 0;
+  color: var(--quiet);
+}
+
+.is-opening #words {
+  visibility: hidden;
+}
+
+@media (width <= 48rem) {
+  #bar {
+    flex-wrap: wrap;
+    align-content: center;
+  }
+}
+
+@media (width <= 60rem) {
+  #words {
+    margin: 0 0.375rem 0 0;
+  }
+}
+
+/* A window upright: the words, the buttons and the sources lie under each other. */
+@media (width <= 60rem) and (height > 31rem), (width <= 30rem) {
+  #bar {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: space-between;
+    row-gap: 0.375rem;
+  }
+
+  #words {
+    margin: 0;
+  }
+}
+
+/* On a phone upright the search changes places with the arrows: two buttons stand at each side of them. The keyboard goes the way of
+   the eye. */
+@media (width <= 60rem) and (height > 31rem), (width <= 30rem) {
+  #bar {
+    reading-flow: flex-visual;
+  }
+
+  #walk {
+    order: 1;
+  }
+
+  #random,
+  #tour {
+    order: 2;
+  }
+
+  #corner {
+    order: 3;
+  }
+}
+
+/* A small phone on its side: the saved list gives its room to the words, and stands after the tour. */
+@media (30rem < width <= 48rem) and (height <= 31rem) {
+  #bar {
+    reading-flow: flex-visual;
+  }
+
+  #search {
+    margin-left: auto;
+  }
+
+  #saved {
+    order: 1;
+  }
+
+  #corner {
+    order: 2;
+  }
+}
+
+#where {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+#where > * {
+  display: inline;
+}
+
+#title {
+  margin-right: 0.375rem;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+/* A script gives it the focus, nobody can press it. */
+#title:focus {
+  outline: none;
+}
+
+#hint,
+#facts {
+  grid-row: 2;
+}
+
+#hint {
+  justify-self: start;
+}
+
+/* Each fact in a frame and in a column of its own, also while another one is not there. */
+#facts {
+  display: grid;
+  grid-template-columns: var(--kind) var(--time) var(--weather) minmax(0, 1fr);
+  gap: var(--gap-facts);
+}
+
+#facts > span {
+  box-sizing: border-box;
+  grid-row: 1;
+  height: 1.25rem;
+  padding: 0 var(--air-fact);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+#fact-kind {
+  grid-column: 1;
+}
+
+#fact-time {
+  grid-column: 2;
+}
+
+#fact-weather {
+  grid-column: 3;
+}
+
+/* Nothing stands after it, so its frame is as long as its words. */
+#facts > #fact-age {
+  grid-column: 4;
+  justify-self: start;
+  color: var(--quiet);
+}
+
+/* While the tour plays, the slot of the age says when the next place comes. The widest windows have room for both. */
+#facts > #tour-next {
+  grid-column: 4;
+  justify-self: end;
+  padding: 0 0 0 0.25rem;
+  border: 0;
+  color: var(--camera-dot);
+  line-height: 1.25rem;
+}
+
+@media (width < 90rem) {
+  #facts > #tour-next {
+    justify-self: start;
+  }
+}
+
+@media (66rem <= width < 90rem), (width <= 60rem) and (height > 31rem), (18rem <= width <= 30rem) {
+  #facts:has(#tour-next:not([hidden])) > #fact-age {
+    visibility: hidden;
+  }
+}
+
+@media (width < 24.375rem) {
+  #facts > #tour-next {
+    padding: 0;
+  }
+}
+
+/* The slot of the age is too short there, so the weather gives its own. */
+@media (60rem < width < 66rem), (48rem < width <= 60rem) and (height <= 31rem) {
+  #facts > #tour-next {
+    grid-column: 3;
+  }
+
+  #facts:has(#tour-next:not([hidden])) > #fact-weather {
+    visibility: hidden;
+  }
+}
+
+/* Only a stream has the red dot. */
+#fact-kind[data-kind="live"] > span::before {
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-right: 0.375rem;
+  border-radius: 50%;
+  background: #ff5a52;
+  vertical-align: 0.08em;
+  content: "";
+}
+
+/* A note stands in the slot of the age, and on the globe in that of the first sentence. */
+#note {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+:is(.is-in-camera, .is-at-place) #note {
+  --before: calc(var(--kind) + var(--time) + var(--weather) + 3 * var(--gap-facts) + 0.125rem);
+
+  left: var(--before);
+  max-width: calc(100% - var(--before));
+}
+
+#words:has(#note:not(:empty)) :is(#hint, #fact-age, #tour-next) {
+  visibility: hidden;
+}
+
+#note a {
+  color: var(--text);
+}
+
+/* A finger needs more room than the way to the nearest camera shows. Nothing else is there to press: over it the line of the name is
+   empty, or a long name keeps its own place. */
+@media (width <= 60rem) {
+  #where {
+    z-index: 1;
+  }
+
+  #note {
+    overflow-y: visible;
+  }
+
+  #note .short a {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      inset: -1.375rem 0 -0.125rem;
+      content: "";
+    }
+  }
+}
+
+/* The whole text of the way leads there too, because its link stands at another place than the short one. */
+#note .long a::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+/* A phone on its side has one slot less, and so has a phone with large letters. The last one says how old a photo is, and else what it
+   is: a live video, a webcam, a photo with no known age. A note goes before both. */
+@media (30rem < width <= 60rem) and (height <= 31rem), (width < 18rem) {
+  #facts {
+    grid-template-columns: var(--time) var(--weather) minmax(0, 1fr);
+  }
+
+  #fact-time {
+    grid-column: 1;
+  }
+
+  #fact-weather {
+    grid-column: 2;
+  }
+
+  #facts > :is(#fact-kind, #fact-age) {
+    grid-column: 3;
+  }
+
+  #fact-kind {
+    justify-self: start;
+    width: var(--kind);
+    max-width: 100%;
+  }
+
+  #facts:has(#fact-age:not([hidden])) #fact-kind {
+    display: none;
+  }
+
+  #facts > #tour-next {
+    grid-column: 2;
+  }
+
+  #words:has(#note:not(:empty)) #fact-kind {
+    visibility: hidden;
+  }
+
+  :is(.is-in-camera, .is-at-place) #note {
+    --before: calc(var(--time) + var(--weather) + 2 * var(--gap-facts) + 0.125rem);
+  }
+}
+
+/* No room at all: only the button of the tour shows that it runs. */
+@media (30rem < width <= 48rem) and (height <= 31rem), (width < 18rem) {
+  #facts > #tour-next {
+    display: none;
+  }
+}
+
+/* The largest letters: the temperature and the age stay, the time there goes. */
+@media (width < 12rem) {
+  #facts {
+    grid-template-columns: var(--weather) minmax(0, 1fr);
+  }
+
+  #fact-time {
+    display: none;
+  }
+
+  #fact-weather {
+    grid-column: 1;
+  }
+
+  #facts > :is(#fact-kind, #fact-age) {
+    grid-column: 2;
+  }
+
+  :is(.is-in-camera, .is-at-place) #note {
+    --before: calc(var(--weather) + var(--gap-facts) + 0.125rem);
+  }
+}
+
+/* What a press did (moment.js). For a moment it lies over the second line. */
+#moment {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  overflow: hidden;
+  height: 1.25rem;
+  background: var(--space);
+  color: var(--text);
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* A phone shows a new note whole for some seconds, over the facts, and then its short form. */
+@media (width <= 60rem) {
+  #words > #note.is-news:not(.is-all) {
+    right: 0;
+    left: 0;
+    max-width: none;
+    background: var(--space);
+    color: var(--text);
+
+    & .short {
+      display: none;
+    }
+
+    & .long {
+      display: inline;
+    }
+  }
+}
+
+/* A camera is on its way: a light runs along the upper edge of the bar, always at the same place, and never over a player. */
+#bar::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--camera-dot), transparent) no-repeat 0 0 /
+    40% 100%;
+  opacity: 0;
+  content: "";
+  transition: opacity 300ms;
+}
+
+.is-on-its-way #bar::before {
+  opacity: 1;
+  animation: run-along 1.6s linear infinite;
+}
+
+@keyframes run-along {
+  from {
+    background-position: -66.7% 0;
+  }
+
+  to {
+    background-position: 166.7% 0;
+  }
+}
+
+/* With less motion the whole line glows and fades in its place. */
+@media (prefers-reduced-motion: reduce) {
+  #bar::before {
+    background: var(--camera-dot);
+  }
+
+  .is-on-its-way #bar::before {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.3;
+  }
+}

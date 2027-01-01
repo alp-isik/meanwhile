@@ -1,0 +1,116 @@
+/* A text that has not all its room ends with dots. Under the mouse, a finger or the keyboard all of it shows, over its neighbors and
+   inside of the bar, so it never lies over a film, and moves nothing (whole-text.js). */
+.whole {
+  /* Not "hidden": the focus on a link would scroll it. */
+  overflow: clip;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.whole:focus-visible {
+  outline-offset: 0;
+}
+
+.long,
+.is-all .short {
+  display: none;
+}
+
+.is-all .long {
+  display: inline;
+}
+
+/* The first words of the page show whole where they have room. */
+@media (width >= 22rem) and (height > 31rem), (width > 60rem) {
+  #hint .short {
+    display: none;
+  }
+
+  #hint .long {
+    display: inline;
+  }
+}
+
+/* The way to the nearest camera, with its name. */
+@media (width >= 100rem) {
+  .is-at-place #note .short {
+    display: none;
+  }
+
+  .is-at-place #note .long {
+    display: inline;
+  }
+}
+
+/* Why no picture shows. */
+@media (width >= 90rem) {
+  #note .short.error {
+    display: none;
+  }
+
+  #note .long.error {
+    display: inline;
+  }
+}
+
+/* A wide bar has room for the longer words of the weather. */
+@media (width > 60rem) {
+  #fact-weather .short {
+    display: none;
+  }
+
+  #fact-weather .long {
+    display: inline;
+  }
+}
+
+#bar .is-all {
+  z-index: 2;
+}
+
+#bar :is(.is-all:not(.credits), .is-all > .more) {
+  align-self: start;
+  overflow: visible;
+  width: max-content;
+  overflow-wrap: anywhere;
+  max-width: var(--wide, calc(100vw - 2 * var(--side)));
+  height: auto;
+  text-wrap: pretty;
+  translate: var(--move);
+  white-space: normal;
+  animation: come 150ms ease-out;
+}
+
+#bar .is-all:not(#note, .credits) {
+  position: relative;
+}
+
+/* Its ground hides the neighbors over the whole height of the bar, so none of them shows by half. */
+#bar :is(.is-all:not(.credits), .is-all > .more)::before {
+  position: absolute;
+  inset: calc(-1 * var(--above)) -0.75rem calc(-1 * var(--below));
+  z-index: -1;
+  background: var(--space);
+  content: "";
+}
+
+@media (width <= 48rem) {
+  #where.is-all {
+    line-height: 1.25rem;
+  }
+}
+
+@media (width <= 60rem) and (height > 31rem), (width <= 30rem) {
+  /* A long text covers only what it lies on: the rest stays in use. */
+  #bar :is(.is-all:not(.credits), .is-all > .more)::before {
+    inset: -0.125rem -0.5rem;
+    border-radius: 0.5rem;
+  }
+}
+
+@media (48rem < width <= 60rem) and (height <= 31rem) {
+  /* The buttons beside the words begin there. */
+  #bar :is(.is-all:not(.credits), .is-all > .more)::before {
+    inset-inline: -0.5rem;
+  }
+}

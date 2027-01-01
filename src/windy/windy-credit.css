@@ -1,0 +1,149 @@
+/* Windy asks for its words in the color of normal text, as long as one of its dots or its player shows. */
+.windy-words,
+.windy-words a {
+  color: var(--text);
+}
+
+body:not(.has-windy) #windy-credit {
+  display: none;
+}
+
+/* Their terms ask that these words show, so nothing cuts them: they take the line of UTC, and the other sources stay under them. */
+body:is(.has-windy:not(.is-in-camera), .is-in-camera:has(#windy-picture-credit:not([hidden]))) {
+  #utc {
+    visibility: hidden;
+  }
+
+  #about-open {
+    z-index: 1;
+  }
+
+  .credits {
+    flex-wrap: wrap;
+    grid-area: 1 / 1 / 3 / -1;
+    justify-content: flex-end;
+    row-gap: 0.125rem;
+    /* The room of "About". */
+    padding-right: 2.875rem;
+  }
+
+  .credits > .windy-words {
+    flex: 0 0 calc(100% + 2.875rem);
+    margin-right: -2.875rem;
+    text-align: right;
+  }
+
+  @media (width > 48rem) {
+    /* The first one under them has no dot before it. */
+    .credits:not(.shows-deep-land *) > #earth-credit::before,
+    .credits > :is(.for-deep-land, #windy-picture-credit ~ span)::before {
+      content: none;
+    }
+
+    /* Both lines are in use, so the rest shows beside them. */
+    #bar .is-all > .more {
+      right: 100%;
+      bottom: 0;
+      max-width: calc(100vw - 2 * var(--side) - var(--corner));
+    }
+  }
+
+  /* In a webcam only the weather is left, and its name shows already. */
+  #windy-picture-credit ~ .more {
+    display: none;
+  }
+
+  /* On a tablet upright "About" stands in the same line, so the words end before it. */
+  @media (48rem < width <= 60rem) and (height > 31rem) {
+    .credits > .windy-words {
+      flex-basis: 100%;
+      margin-right: 0;
+    }
+  }
+
+  /* On a phone on its side the second link stands over the first one, next to "About". The whole text has the weather. */
+  @media (48rem < width <= 60rem) and (height <= 31rem) {
+    .credits > .windy-words {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: start;
+      /* Its longer link is 14.5 times as long as its letters are high. */
+      font-size: min(0.75rem, var(--room) / 14.5);
+
+      & > i {
+        display: none;
+      }
+
+      & ~ span:not(.more, #street-credit) {
+        display: none;
+      }
+    }
+
+    #bar .is-all > .more {
+      display: block;
+
+      & .if-hidden {
+        display: inline;
+      }
+    }
+  }
+
+  /* One line for all. */
+  @media (width <= 48rem) {
+    .credits {
+      flex-wrap: nowrap;
+      grid-area: 1 / 1 / 2 / 3;
+      justify-content: start;
+      padding: 0;
+    }
+
+    .credits > .windy-words {
+      flex: none;
+      margin: 0;
+    }
+  }
+
+  @media (width <= 30rem) {
+    .credits {
+      /* Into the gap before "About". */
+      max-width: calc(100% + 0.5rem);
+    }
+
+    .credits > .windy-words {
+      font-size: 0.6875rem;
+    }
+  }
+
+  /* The whole line of Windy is 22.2 times as long as its letters are high: they are as large as the room allows. */
+  @media (width < 20rem) {
+    .credits > .windy-words {
+      font-size: min(0.6875rem, (100vw - 2 * var(--side) - 2.375rem) / 22.2);
+    }
+  }
+
+  /* The whole text has the weather. */
+  @media (width < 24.25rem) {
+    .credits > .windy-words ~ span:not(.more, #street-credit) {
+      display: none;
+    }
+
+    .credits > .windy-words::before {
+      content: none;
+    }
+
+    #bar .is-all > .more {
+      display: block;
+
+      & .if-hidden {
+        display: inline;
+      }
+    }
+  }
+}
+
+/* Here the second link of Windy stands over the first one. */
+@media (48rem < width <= 60rem) and (height <= 31rem) {
+  #corner > .credits > .windy-words a:last-child::before {
+    inset: -0.5rem 0 0;
+  }
+}

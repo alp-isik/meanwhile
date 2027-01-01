@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#030410" />
+    <meta name="darkreader-lock" />
+    <meta name="description" content="The real Earth as it is right now, with open cameras." />
+    <title>Meanwhile</title>
+    <link rel="canonical" href="https://alp.isik.no/meanwhile/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Meanwhile" />
+    <meta
+      property="og:description"
+      content="The real Earth as it is right now, with open cameras."
+    />
+    <meta property="og:url" content="https://alp.isik.no/meanwhile/" />
+    <meta property="og:image" content="https://alp.isik.no/meanwhile/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icon.png" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/jost/jost-latin.woff2"
+      crossorigin
+    />
+    <link rel="preload" as="fetch" href="/globe/first/earth.webp" crossorigin />
+    <link rel="preload" as="fetch" href="/globe/first/lights.webp" crossorigin />
+    <link rel="preload" as="fetch" href="/globe/first/seasons.webp" crossorigin />
+    <link rel="stylesheet" href="/src/page.css" />
+    <link rel="stylesheet" href="/src/globe/globe.css" />
+    <link rel="stylesheet" href="/src/cameras/camera-view.css" />
+    <link rel="stylesheet" href="/src/screen/bar.css" />
+    <link rel="stylesheet" href="/src/screen/whole-text.css" />
+    <link rel="stylesheet" href="/src/screen/temperature.css" />
+    <link rel="stylesheet" href="/src/search/search.css" />
+    <link rel="stylesheet" href="/src/screen/buttons.css" />
+    <link rel="stylesheet" href="/src/screen/tips.css" />
+    <link rel="stylesheet" href="/src/screen/kind-switch.css" />
+    <link rel="stylesheet" href="/src/screen/credits.css" />
+    <link rel="stylesheet" href="/src/windy/windy-credit.css" />
+    <link rel="stylesheet" href="/src/screen/quiet-screen.css" />
+    <link rel="stylesheet" href="/src/films/films.css" />
+    <link rel="stylesheet" href="/src/screen/peek.css" />
+    <link rel="stylesheet" href="/src/saved/saved.css" />
+    <link rel="stylesheet" href="/src/screen/sunrise.css" />
+    <link rel="stylesheet" href="/src/screen/name-line.css" />
+    <link rel="stylesheet" href="/src/screen/share.css" />
+    <script>
+      // An address of a camera: the words of the globe do not show for a moment before it.
+      document.documentElement.classList.toggle("is-opening", location.hash.length > 1);
+      // A press of a button before its code is here: src/screen/early-press.js presses it again.
+      window.keepPress = ({ target }) => {
+        window.earlyPress = target.closest("button");
+        if (window.earlyPress) {
+          document.getElementById("moment").textContent = "One moment, it is still loading.";
+        }
+      };
+      addEventListener("click", window.keepPress, true);
+    </script>
+  </head>
+  <body>
+    <main>
+      <canvas
+        id="globe"
+        tabindex="0"
+        role="application"
+        aria-label="The Earth as it is now. The arrow keys turn it, plus and minus zoom, and Enter shows the camera nearest to the middle. Enter again opens it."
+      ></canvas>
+      <p id="loading" class="for-globe">Loading</p>
+      <div id="names" class="for-globe" aria-hidden="true"></div>
+      <p id="station-name" class="for-globe" aria-hidden="true">Space station</p>
+      <button id="last-camera" class="for-globe" type="button" hidden>
+        <i aria-hidden="true"></i><span></span>
+      </button>
+      <p id="place-label" class="for-globe" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </p>
+      <button id="peek" type="button" hidden>
+        <div></div>
+        <span></span>
+        <span><span></span><time></time></span>
+      </button>
+      <p id="key-message" role="status"></p>
+      <div id="camera">
+        <div id="camera-hole"><div id="camera-room"></div></div>
+        <div id="in-view" aria-hidden="true"><span></span></div>
+      </div>
+      <div id="press-ring" aria-hidden="true" hidden><i></i><i></i></div>
+      <a id="picture-link" target="_blank" rel="noopener" hidden></a>
+      <div id="film" hidden><div id="film-room"></div></div>
+
+      <div id="yours" class="for-globe">
+        <p id="live-count" aria-hidden="true"></p>
+        <div id="kinds">
+          <button
+            id="kinds-button"
+            class="button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="kinds-options"
+            aria-keyshortcuts="V"
+          >
+            <span id="kinds-shown"
+              ><span id="kinds-name"></span> <span id="kinds-count"></span
+            ></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+            <span class="tip" aria-hidden="true">Choose what the dots show <kbd>V</kbd></span>
+          </button>
+          <div
+            id="kinds-options"
+            role="group"
+            aria-label="What the dots show"
+            aria-describedby="kinds-note"
+            hidden
+          >
+            <button id="show-all" type="button" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              All <b></b>
+            </button>
+            <button id="show-pictures" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              Photos <b></b>
+            </button>
+            <button id="show-films" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              Live videos <b></b>
+            </button>
+            <button id="show-webcams" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              Webcams, last 24 h <b></b>
+            </button>
+            <p id="kinds-note" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="bar">
+        <section id="words">
+          <div id="name-line">
+            <div id="where" class="whole" tabindex="0">
+              <h1 id="title" tabindex="-1">Meanwhile</h1>
+              <p id="spot" class="for-place"></p>
+            </div>
+            <button
+              id="star"
+              class="name-button for-camera"
+              type="button"
+              aria-label="Save this camera"
+              aria-pressed="false"
+              aria-keyshortcuts="S"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12.0 3.6L14.4 9.3L20.6 9.8L15.9 13.9L17.3 19.9L12.0 16.7L6.7 19.9L8.1 13.9L3.4 9.8L9.6 9.3z"
+                />
+              </svg>
+              <span class="tip" aria-hidden="true"
+                ><span id="star-word">Save this camera</span> <kbd>S</kbd></span
+              >
+            </button>
+            <button
+              id="share"
+              class="name-button for-camera"
+              type="button"
+              aria-label="Share this camera"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  class="nodes"
+                  d="M15.2 5.5a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 1 0-5.6 0M3.2 12a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 1 0-5.6 0M15.2 18.5a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 1 0-5.6 0M8.5 10.7l7-3.9M8.5 13.3l7 3.9"
+                />
+                <path class="check" d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+              <span class="tip" aria-hidden="true">Share this camera</span>
+            </button>
+          </div>
+          <p id="hint" class="whole for-globe">
+            <span class="short">Press a blue dot to see its camera.</span
+            ><span class="long">The Earth right now. Press a blue dot to see its camera.</span>
+          </p>
+          <button id="sunrise" class="for-globe" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v5m-3-2 3-3 3 3M4.5 11.5l1.4 1.4M19.5 11.5l-1.4 1.4"
+              />
+            </svg>
+            Follow the sunrise
+            <span class="tip" aria-hidden="true"
+              >Tour of the places where the sun comes up now</span
+            >
+          </button>
+          <p id="facts" class="for-place">
+            <span id="fact-kind" class="whole" tabindex="0" hidden
+              ><span class="short"></span><span class="long"></span
+            ></span>
+            <span id="fact-time"></span>
+            <span id="fact-weather" class="whole" tabindex="0" hidden></span>
+            <span id="fact-age" class="whole" tabindex="0" hidden
+              ><span class="short"></span><span class="long"></span
+            ></span>
+            <span id="tour-next" hidden>Next place <span id="tour-left"></span></span>
+          </p>
+          <p id="note" class="whole" role="status"></p>
+          <p id="moment" role="status"></p>
+          <p id="star-message" role="status"></p>
+          <p id="share-message" role="status"></p>
+          <p id="share-by-hand" hidden>
+            <label for="share-link">Copy this link:</label>
+            <input id="share-link" type="text" readonly />
+          </p>
+        </section>
+
+        <div id="saved">
+          <button
+            id="saved-button"
+            class="button"
+            type="button"
+            aria-label="Saved cameras"
+            aria-expanded="false"
+            aria-controls="saved-panel"
+          >
+            <span id="saved-mark">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3.5 5.2h12M3.5 12h3M3.5 18.8h4M15.1 8.9L16.7 12.8L20.9 13.1L17.8 15.9L18.7 20.0L15.1 17.8L11.5 20.0L12.4 15.9L9.3 13.1L13.5 12.8z"
+                />
+              </svg>
+              <span id="saved-count"></span>
+            </span>
+            <span class="tip" aria-hidden="true">Saved cameras</span>
+          </button>
+          <dialog id="saved-panel" aria-labelledby="saved-title">
+            <div id="saved-head">
+              <h2 id="saved-title">Saved cameras</h2>
+              <button id="saved-play" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+                Play these
+              </button>
+              <button id="saved-close" type="button" aria-label="Close the list">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                <span class="tip" aria-hidden="true">Close the list</span>
+              </button>
+            </div>
+            <ul id="saved-list"></ul>
+            <p id="saved-empty">Nothing saved yet. A star keeps a camera here.</p>
+            <div id="seen-head">
+              <h2 id="seen-title">Seen last</h2>
+              <button id="seen-clear" type="button">Clear</button>
+            </div>
+            <p id="seen-note">
+              Every camera that you looked at has a purple dot. Clear makes them blue again.
+            </p>
+            <ul id="seen-list" aria-labelledby="seen-title"></ul>
+            <p id="saved-message" role="status"></p>
+          </dialog>
+        </div>
+
+        <div id="walk" role="group" aria-label="The way around">
+          <button
+            id="walk-back"
+            class="button"
+            type="button"
+            aria-disabled="true"
+            aria-keyshortcuts="ArrowLeft"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+            <span class="tip" aria-hidden="true"><span></span><b></b> <kbd>&larr;</kbd></span>
+          </button>
+          <a
+            id="back"
+            class="button"
+            href="#"
+            aria-label="This is the whole Earth"
+            aria-disabled="true"
+            aria-keyshortcuts="Escape"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3.5 12a8.5 8.5 0 1 0 17 0 8.5 8.5 0 1 0-17 0M3.5 12h17M12 3.5c2.5 2.4 3.7 5.2 3.7 8.5s-1.2 6.1-3.7 8.5c-2.5-2.4-3.7-5.2-3.7-8.5s1.2-6.1 3.7-8.5"
+              />
+            </svg>
+            <span class="tip" aria-hidden="true"><span id="back-tip"></span> <kbd>Esc</kbd></span>
+          </a>
+          <button
+            id="walk-next"
+            class="button"
+            type="button"
+            aria-disabled="true"
+            aria-keyshortcuts="ArrowRight N"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+            <span class="tip" aria-hidden="true"><span></span><b></b> <kbd>&rarr;</kbd></span>
+          </button>
+          <p id="walk-message" role="status"></p>
+        </div>
+        <search id="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16 16l4.5 4.5M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" />
+          </svg>
+          <input
+            id="search-text"
+            type="text"
+            role="combobox"
+            aria-label="Search a place, a country or a camera"
+            aria-controls="search-results"
+            aria-expanded="false"
+            aria-autocomplete="list"
+            placeholder="Search a place"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="go"
+          />
+          <kbd aria-hidden="true">/</kbd>
+          <span class="tip" aria-hidden="true"
+            >Find a place, a country or a camera <kbd>/</kbd></span
+          >
+          <button id="search-clear" type="button" aria-label="Clear the text" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+            <span class="tip" aria-hidden="true">Clear the text</span>
+          </button>
+          <ul
+            id="search-results"
+            role="listbox"
+            aria-label="What the search found"
+            data-note=""
+            hidden
+          ></ul>
+          <p id="search-message" role="status"></p>
+        </search>
+        <button
+          id="random"
+          class="button"
+          type="button"
+          aria-label="Random camera"
+          aria-keyshortcuts="R"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 7h3c5 0 7 10 12 10h3M3 17h3c1.8 0 3.2-1.3 4.4-3M13.6 10c1.2-1.7 2.6-3 4.4-3h3M18 4l3 3-3 3M18 14l3 3-3 3"
+            />
+          </svg>
+          <span class="tip" aria-hidden="true">Random camera <kbd>R</kbd></span>
+        </button>
+        <button
+          id="tour"
+          class="button"
+          type="button"
+          aria-label="Tour of the world"
+          aria-keyshortcuts="T"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              class="way"
+              d="M8.4 18.5H16a3.25 3.25 0 0 0 0-6.5H8a3.25 3.25 0 0 1 0-6.5h7.6M3.4 18.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M15.6 5.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"
+            />
+            <path class="stop" d="M6.5 6.5h11v11h-11z" />
+          </svg>
+          <span aria-hidden="true">Tour</span>
+          <span class="tip" aria-hidden="true"><span>Tour of the world</span> <kbd>T</kbd></span>
+        </button>
+        <p id="tour-stopped" role="status"></p>
+        <div id="corner">
+          <p id="utc" class="whole" tabindex="0">
+            <span id="sun-place" class="long"></span> <span id="utc-day"></span>
+            <span id="utc-time"></span>
+          </p>
+          <p id="globe-credit" class="credits whole for-globe">
+            <span id="windy-credit" class="windy-words"
+              ><a href="https://www.windy.com/" target="_blank" rel="noopener"
+                >Webcams provided by windy.com</a
+              >
+              <i>&mdash;</i>
+              <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener"
+                >add a webcam</a
+              ></span
+            >
+            <span class="for-deep-land"
+              ><a href="https://cloudless.eox.at">EOxCloudless</a> by EOX</span
+            >
+            <span id="earth-credit"><a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a></span>
+            <span class="weather-credit"><a href="https://open-meteo.com/">Open-Meteo</a></span>
+            <span class="more long"
+              ><span class="for-deep-land"
+                >Land:
+                <span class="if-hidden"
+                  ><a href="https://cloudless.eox.at">EOxCloudless</a> by EOX, </span
+                ><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, contains
+                modified Copernicus Sentinel data 2016</span
+              ><span class="for-deep-land"> &middot; </span>Earth<span id="cloud-day"></span
+              ><span class="if-hidden"
+                >: <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a></span
+              >
+              &middot; Weather<span class="if-hidden"
+                >: <a href="https://open-meteo.com/">Open-Meteo</a></span
+              ></span
+            >
+          </p>
+          <p id="camera-credit" class="credits whole for-camera">
+            <span id="windy-picture-credit" class="windy-words" hidden
+              ><a href="https://www.windy.com/" target="_blank" rel="noopener"
+                >Webcams provided by windy.com</a
+              >
+              <i>&mdash;</i>
+              <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener"
+                >add a webcam</a
+              ></span
+            >
+            <span id="picture-credit"><a id="picture-source"></a></span>
+            <span class="weather-credit"><a href="https://open-meteo.com/">Open-Meteo</a></span>
+            <span class="more long"
+              ><span class="for-picture"
+                ><span id="picture-kind">Picture</span>: <span id="source-long"></span
+                ><a id="picture-license"></a><span id="picture-crop"></span> &middot; </span
+              >Weather<span class="if-hidden"
+                >: <a href="https://open-meteo.com/">Open-Meteo</a></span
+              ></span
+            >
+          </p>
+          <button id="about-open" type="button" aria-haspopup="dialog">About</button>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

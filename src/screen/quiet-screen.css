@@ -1,0 +1,80 @@
+/* The quiet screen: nobody does anything, so only the place with its clock, UTC and the number of cameras stay (quiet-screen.js). The
+   rest fades. The words and UTC slide to the lower corners (quiet-corners.js), and nothing else moves. */
+
+#bar > *,
+#walk > .button,
+.name-button,
+#sunrise,
+#corner > *,
+#yours.is-ready,
+#kinds,
+#live-count {
+  transition: opacity 80ms;
+}
+
+/* On its way back a text lets each press through: the buttons under it work at once. */
+:is(#words, #utc, #camera-credit, #globe-credit) {
+  transition:
+    opacity 80ms,
+    transform 250ms ease-out,
+    pointer-events 250ms step-end;
+  transition-behavior: allow-discrete;
+}
+
+.is-resting #live-count {
+  opacity: 0.85;
+  transition-duration: 1200ms;
+}
+
+/* The credit of a picture, of the finest land and of the street map stays with it: their licenses ask for that. */
+.is-resting :is(#words, #utc, #camera-credit, #globe-credit) {
+  opacity: 0.85;
+  pointer-events: none;
+  /* Not "translate": a text that shows whole has its own (whole-text.css). */
+  transform: translate(var(--slide, 0, 0));
+  transition:
+    opacity 1200ms,
+    transform 1400ms cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+/* The buttons are gone before the words come over them, and so are the other sources before UTC comes. */
+html:not(.shows-deep-land, .shows-street) .is-resting:not(.has-windy) #globe-credit {
+  opacity: 0;
+  transition: opacity 700ms;
+}
+
+.is-resting
+  :is(#bar > :not(#words, #corner), #walk > .button, .name-button, #sunrise, #kinds, #about-open),
+.is-resting #globe.is-ready ~ #names {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms;
+}
+
+.is-resting :is(#globe.is-ready ~ #names, #kinds) {
+  transition-duration: 1200ms;
+}
+
+.is-resting,
+.is-resting * {
+  cursor: none !important;
+}
+
+/* With less motion all of it is there or gone at once, and the texts stay where they are. */
+@media (prefers-reduced-motion: reduce) {
+  .is-resting :is(#words, #utc, #camera-credit, #globe-credit) {
+    transform: none;
+  }
+
+  #names,
+  #bar > *,
+  #walk > .button,
+  .name-button,
+  #sunrise,
+  #corner > *,
+  #yours,
+  #kinds,
+  #live-count {
+    transition: none !important;
+  }
+}

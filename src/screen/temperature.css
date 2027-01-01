@@ -1,0 +1,23 @@
+/* The thermometer is a bit higher than the digits, with its middle on theirs. Its outline is as thick as in the round buttons. */
+.temperature {
+  color: var(--text);
+}
+
+.temperature svg {
+  height: 1em;
+  margin-right: 0.32em;
+  vertical-align: -0.143em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+.temperature .liquid {
+  stroke-width: 1.1;
+}
+
+.temperature .ball {
+  fill: currentColor;
+  stroke: none;
+}

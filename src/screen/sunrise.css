@@ -1,0 +1,65 @@
+/* The button that starts the sunrise tour. It stands beside the name of the page, in room that is empty on the globe, so the round
+   buttons of the bar stay as they are. */
+#sunrise {
+  position: absolute;
+  top: 0;
+  left: 6.25rem;
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  box-sizing: border-box;
+  height: 1.5rem;
+  padding: 0 0.625rem 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms;
+
+  &[hidden],
+  .is-at-place & {
+    display: none;
+  }
+
+  /* More room for a finger than it shows. */
+  &::after {
+    position: absolute;
+    inset: -0.625rem -0.25rem;
+    content: "";
+  }
+
+  & svg {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+}
+
+@media (hover: hover) {
+  #sunrise:hover {
+    background: var(--button-hover);
+  }
+}
+
+/* A small phone on its side and a phone with large letters have room only for the sun. The words stay for a screen reader. */
+@media (30rem < width <= 38rem) and (height <= 31rem), (width < 18rem) {
+  #sunrise {
+    gap: 0;
+    padding: 0 0.625rem;
+    font-size: 0;
+  }
+}
+
+@media (width < 12rem) {
+  #sunrise {
+    padding: 0 0.1875rem;
+  }
+}

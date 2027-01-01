@@ -1,0 +1,347 @@
+/* The search in the bar: its line, what it finds, and its message. */
+
+/* While someone types, its line lies over the bar, and the buttons stay where they are (--open-line and --open-from in page.css). */
+#search {
+  --over: calc((var(--bar) - env(safe-area-inset-bottom) - var(--row)) / 2 + 0.5rem);
+
+  position: relative;
+  flex: 0 0 var(--search);
+  height: var(--row);
+  font-size: 0.875rem;
+}
+
+#search:focus-within {
+  z-index: 3;
+}
+
+#search > svg {
+  position: absolute;
+  top: calc(50% - var(--glass) / 2);
+  left: calc(var(--open-from) + 0.75rem);
+  z-index: 2;
+  width: var(--glass);
+  height: var(--glass);
+  fill: none;
+  stroke: var(--quiet);
+  stroke-linecap: round;
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+
+@media (width < 80rem) {
+  #search:not(:focus-within) > svg {
+    left: calc((var(--row) - var(--glass)) / 2);
+    stroke: var(--text);
+  }
+
+  #search-text:not(:focus) {
+    padding: 0;
+    color: transparent;
+    cursor: pointer;
+
+    &::placeholder {
+      color: transparent;
+    }
+  }
+}
+
+/* The key that begins a search, for who has a keyboard. */
+#search > kbd {
+  display: none;
+}
+
+@media (hover: hover) and (width >= 80rem) {
+  #search:not(:focus-within) > kbd {
+    position: absolute;
+    top: calc(50% - 0.625rem);
+    right: 0.625rem;
+    display: block;
+    box-sizing: border-box;
+    width: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    text-align: center;
+    pointer-events: none;
+  }
+}
+
+#search-text {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--search);
+  padding: 0 0.875rem 0 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+  text-overflow: ellipsis;
+  transition: width 160ms ease-out;
+}
+
+#search-text:focus {
+  left: var(--open-from);
+  width: var(--open-line);
+}
+
+#search-text:focus-visible {
+  border-color: var(--text);
+  background: var(--panel);
+  box-shadow: 0 0 0 2px var(--space);
+  outline-width: 1px;
+  outline-offset: 0;
+}
+
+/* It takes the text away. Its room is the end of the open line. */
+#search-clear {
+  position: absolute;
+  top: 0;
+  left: calc(var(--open-from) + var(--open-line) - var(--row));
+  z-index: 2;
+  width: var(--row);
+  height: var(--row);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+
+  & svg {
+    display: block;
+    width: 1.25rem;
+    margin: auto;
+    fill: none;
+    stroke: var(--text);
+    stroke-linecap: round;
+    stroke-width: 1.6;
+  }
+
+  &:active {
+    background: var(--button-hover);
+  }
+}
+
+#search-clear[hidden],
+#search:not(:focus-within) #search-clear {
+  display: none;
+}
+
+#search:focus-within #search-text {
+  padding-right: var(--row);
+}
+
+/* An iPhone zooms into the page at a field with smaller letters. */
+@media (pointer: coarse) {
+  #search-text {
+    font-size: 1rem;
+  }
+}
+
+#search-text::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+/* Both grow upward from the line, and nothing under them moves. */
+#search-results,
+#search-message:not(:empty) {
+  position: absolute;
+  bottom: calc(100% + var(--over));
+  left: 0;
+  box-sizing: border-box;
+  width: var(--open-search);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--panel);
+}
+
+/* The best one stands at the top. */
+#search-results {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0.375rem;
+  /* It ends under a notch. */
+  max-height: calc(100dvh - var(--bar) - 0.5rem - max(1rem, env(safe-area-inset-top)));
+  overflow-y: auto;
+  list-style: none;
+}
+
+#search-results li {
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.875rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The words that an empty search offers stand side by side, and the cameras that were open last under them. */
+#search-results:has(.is-word) {
+  flex-flow: row wrap;
+  gap: 0.375rem;
+  padding: 0.625rem;
+
+  & li {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  & .is-word {
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 0.4375rem 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+}
+
+/* What stands there are only guesses. The same words are in the message, for a screen reader. */
+#search-results:not([data-note=""])::before {
+  flex-shrink: 0;
+  padding: 0.5rem 0.875rem;
+  color: var(--quiet);
+  content: attr(data-note);
+}
+
+#search-results:not([hidden]) + #search-message {
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+#search-results span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#search-results span:first-child {
+  flex-shrink: 0;
+  max-width: 65%;
+}
+
+#search-results span:nth-child(2) {
+  flex-grow: 1;
+  color: var(--quiet);
+  text-align: right;
+}
+
+@media (width > 30rem) {
+  #search-results [data-kind]::before {
+    content: attr(data-kind);
+  }
+}
+
+/* The sign of a camera or a live video. A place has only the room of it, so the words of all rows end in one line. */
+#search-results span:last-child {
+  flex-shrink: 0;
+  align-self: center;
+  width: 1.125rem;
+  margin-left: -0.375rem;
+}
+
+#search-results svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: var(--quiet);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+#search-results :is([aria-selected="true"], .is-pressed) {
+  background: var(--button-hover);
+}
+
+/* A finger is on it. */
+#search-results .is-pressed {
+  box-shadow: inset 0 0 0 1px var(--camera-dot);
+}
+
+/* A finger needs a higher line than a mouse. */
+@media (width <= 60rem), (pointer: coarse) {
+  #search-results li {
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+  }
+}
+
+#search-message:not(:empty) {
+  padding: 0.75rem 1.25rem;
+}
+
+@media (hover: hover) {
+  #search-results li:hover {
+    background: var(--button);
+  }
+
+  #search-results [aria-selected="true"]:hover {
+    background: var(--button-hover);
+  }
+
+  #search-clear:hover {
+    background: var(--button-hover);
+  }
+}
+
+/* The results stand over the words too, on a phone from edge to edge. */
+@media (width <= 60rem) {
+  #search-results,
+  #search-message:not(:empty) {
+    position: fixed;
+    bottom: calc(var(--bar) + 0.5rem);
+    left: var(--side);
+  }
+}
+
+/* The keyboard of a phone lies over the bar (keyboard-room.js): the line stands right over it, and the list over the line. */
+#search.is-over-keyboard {
+  --line-under: calc(var(--under) + 0.5rem);
+
+  & > svg {
+    position: fixed;
+    inset: auto auto calc(var(--line-under) + (var(--row) - var(--glass)) / 2)
+      calc(var(--side) + 0.75rem);
+  }
+
+  & #search-text {
+    position: fixed;
+    inset: auto var(--side) var(--line-under);
+    width: auto;
+    height: var(--row);
+    transition: none;
+  }
+
+  & #search-clear {
+    position: fixed;
+    inset: auto var(--side) var(--line-under) auto;
+  }
+
+  & #search-results,
+  & #search-message:not(:empty) {
+    position: fixed;
+    bottom: calc(var(--line-under) + var(--row) + 0.5rem);
+    left: var(--side);
+  }
+
+  & #search-results {
+    max-height: calc(var(--seen) - var(--row) - 1.5rem);
+  }
+}

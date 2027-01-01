@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="darkreader-lock" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Removed cameras</title>
+    <style>
+      :root {
+        --ground: light-dark(#f5f6f8, #0d0f16);
+        --card: light-dark(#fff, #181b26);
+        --empty: light-dark(#dfe2ea, #232735);
+        --words: light-dark(#1a1d26, #e8eaf2);
+        --quiet: light-dark(#50566a, #a3a9bb);
+        --edge: light-dark(#80869a, #6b7186);
+        --link: light-dark(#1f5fbf, #8ab8ff);
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0 auto;
+        padding: 0 1.5rem 3rem;
+        max-width: 90rem;
+        background: var(--ground);
+        color: var(--words);
+        font:
+          1rem/1.45 system-ui,
+          sans-serif;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        padding: 1rem 0;
+        background: var(--ground);
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.4rem;
+      }
+      input[type="search"],
+      button {
+        box-sizing: border-box;
+        min-height: 2.75rem;
+        padding: 0 0.8rem;
+        border: 1px solid var(--edge);
+        border-radius: 0.5rem;
+        background: var(--card);
+        color: inherit;
+        font: inherit;
+      }
+      input[type="search"] {
+        flex: 1 1 14rem;
+      }
+      summary {
+        padding: 0.75rem 0;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      small,
+      .spot,
+      .links {
+        color: var(--quiet);
+        font-size: 0.9rem;
+        font-weight: 400;
+      }
+      ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        overflow: hidden;
+        border-radius: 0.6rem;
+        background: var(--card);
+        overflow-wrap: anywhere;
+      }
+      .picture {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: var(--empty);
+        color: var(--quiet);
+      }
+      .picture img {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: contain;
+      }
+      .about {
+        padding: 0.7rem 0.8rem;
+      }
+      a {
+        color: var(--link);
+      }
+      label {
+        display: block;
+        padding-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Removed cameras</h1>
+      <input type="search" placeholder="A town, a list or a reason" aria-label="Search" />
+      <button type="button">Copy the ones to bring back</button>
+      <span role="status"></span>
+    </header>
+    <main></main>
+    <script type="module">
+      const cameras = [/* cameras */];
+      // The address of a picture that is named after its time, from the code of the app.
+      /* clock */
+      // More cards at once make the page slow: the search finds the others.
+      const MOST = 300;
+      const KEY = "bring-back";
+      const chosen = new Set(JSON.parse(localStorage.getItem(KEY) ?? "[]"));
+      const search = document.querySelector("input");
+      const copy = document.querySelector("button");
+      const status = document.querySelector("[role=status]");
+      const main = document.querySelector("main");
+
+      function make(tag, className, ...children) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.append(...children);
+        return element;
+      }
+
+      function makeLink(words, address) {
+        const link = make("a", "", words);
+        return Object.assign(link, { href: address, target: "_blank", rel: "noreferrer" });
+      }
+
+      function makePicture(picture) {
+        if (picture === null) {
+          return make("div", "picture", "No still picture");
+        }
+        const image = Object.assign(new Image(), { alt: "", loading: "lazy", src: picture });
+        const frame = make("div", "picture", image);
+        image.addEventListener("error", () => frame.replaceChildren("No picture now"));
+        return frame;
+      }
+
+      function makeBox(id) {
+        const box = Object.assign(document.createElement("input"), {
+          type: "checkbox",
+          checked: chosen.has(id),
+        });
+        box.addEventListener("change", () => {
+          if (box.checked) {
+            chosen.add(id);
+          } else {
+            chosen.delete(id);
+          }
+          localStorage.setItem(KEY, JSON.stringify([...chosen]));
+          showChosen();
+        });
+        return box;
+      }
+
+      function makeCard({ id, name, spot, latitude, longitude, link, picture, clock }) {
+        const isNamedByClock = clock !== undefined && picture !== null;
+        const [newest] = isNamedByClock
+          ? getClockPictures({ fullPicture: picture, clock }, Date.now())
+          : [{ address: picture }];
+        const place = `${latitude}/${longitude}`;
+        const map = `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${place}`;
+        const links = make("div", "links", makeLink("Map", map));
+        if (link !== null) {
+          links.append(" · ", makeLink("Open", isNamedByClock ? newest.address : link));
+        }
+        const label = make("label", "", makeBox(id), " Bring it back");
+        const spotLine = make("div", "spot", spot);
+        const about = make("div", "about", make("strong", "", name), spotLine, links, label);
+        return make("li", "", makePicture(newest.address), about);
+      }
+
+      // The cards come when the group opens, so nothing loads that nobody looks at.
+      function makeGroup(why, group) {
+        const count = make("small", "", ` ${group[0].day} · ${group.length.toLocaleString("en")}`);
+        const details = make("details", "", make("summary", "", why, count));
+        details.addEventListener("toggle", () => {
+          if (!details.open || details.children.length > 1) {
+            return;
+          }
+          details.append(make("ul", "", ...group.slice(0, MOST).map(makeCard)));
+          if (group.length > MOST) {
+            details.append(make("p", "", `The first ${MOST}. Search for a town to see others.`));
+          }
+        });
+        return details;
+      }
+
+      function showChosen() {
+        status.textContent = `${chosen.size} chosen`;
+      }
+
+      function show() {
+        const words = search.value.trim().toLowerCase();
+        const found = cameras.filter(({ id, name, spot, why }) =>
+          `${id} ${name} ${spot} ${why}`.toLowerCase().includes(words),
+        );
+        const groups = Object.entries(Object.groupBy(found, ({ why }) => why));
+        main.replaceChildren(...groups.map(([why, group]) => makeGroup(why, group)));
+        if (groups.length === 0) {
+          main.append("No removed camera has these words.");
+        } else if (words !== "") {
+          main.firstChild.open = true;
+        }
+      }
+
+      copy.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(`Bring back: ${[...chosen].join(", ")}`);
+        status.textContent = `${chosen.size} copied`;
+      });
+      search.addEventListener("input", show);
+      show();
+      showChosen();
+    </script>
+  </body>
+</html>
