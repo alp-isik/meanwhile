@@ -1,5 +1,5 @@
 // The cameras of Medellín, and of single owners from Nicaragua and Trinidad to the Falkland Islands.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getIpcamlivePicture, getOnePicture, getOnlyVideo } from "./pictures.js";
 

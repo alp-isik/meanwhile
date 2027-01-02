@@ -1,5 +1,5 @@
 // The road cameras of Spain with the Canary Islands, Andorra, Italy and Croatia.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getOnePicture } from "./pictures.js";
 
 export const ROADS_OF_SOUTH_EUROPE = {

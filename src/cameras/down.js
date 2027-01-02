@@ -4,7 +4,7 @@
 import { FILMS } from "../films/films.js";
 import { looksLikeMoreFilm } from "../films/more-films.js";
 import { isLiveVideo } from "./camera-kind.js";
-import { ONLY_VIDEO_COUNTRIES, findRoadCountry } from "./roads/roads.js";
+import { ONLY_VIDEO_LISTS, findRoadList } from "./roads/roads.js";
 
 // The first dots wait no longer for the file.
 const MOST_WAIT_MS = 1000;
@@ -38,9 +38,9 @@ export function askForDown() {
 export function countWithoutDown(counts, { hidden, videos }, chosen) {
   const best = new Map([...FILMS, ...chosen].map((camera) => [camera.id, camera]));
   const isVideo = (id) =>
-    videos.has(id) || looksLikeMoreFilm(id) || ONLY_VIDEO_COUNTRIES.has(findRoadCountry(id));
+    videos.has(id) || looksLikeMoreFilm(id) || ONLY_VIDEO_LISTS.has(findRoadList(id));
   const ours = [...hidden].filter(
-    (id) => best.has(id) || looksLikeMoreFilm(id) || findRoadCountry(id) !== null,
+    (id) => best.has(id) || looksLikeMoreFilm(id) || findRoadList(id) !== null,
   );
   const films = ours.filter((id) => (best.has(id) ? isLiveVideo(best.get(id)) : isVideo(id)));
   return {

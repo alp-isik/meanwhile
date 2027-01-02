@@ -1,5 +1,5 @@
 // Not roads: skylines, harbors, beaches, ski slopes and market squares that a town, a company or a club shows to everybody. Each list
-// has the cameras of many owners. What each part of a source means stands in ../roads.js.
+// has the cameras of many owners. What each part of a list means stands in ../roads.js.
 import { getVolcanoPictures } from "../../world/sources.js";
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getOnePicture } from "./pictures.js";

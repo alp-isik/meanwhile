@@ -1,5 +1,5 @@
 // The road cameras of the south of the United States: Georgia, Florida, South Carolina and Tennessee.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { get511Picture, getOnePicture, getOnlyVideo } from "./pictures.js";
 
 // The west of the panhandle of Florida has the time of Chicago: from the Apalachicola River on, and in the north a little before it.

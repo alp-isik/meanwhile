@@ -1,7 +1,7 @@
 // Cameras that their owners send over Brownrice, a company for live video. Each gives its newest picture and an open video.
 // The player of a camera names the websites that may show it (allowed_urls in its script). Only cameras without such a list are here.
 // Some cameras of ski-areas.js, mountain-views.js and open-maps.js come over Brownrice too, and take their video from here.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getOnePicture } from "./pictures.js";
 

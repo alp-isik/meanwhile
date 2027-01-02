@@ -1,6 +1,6 @@
 // Mountains, lakes, harbors and beaches from thousands of owners: ski areas, huts, ports and towns. No roads. Open lists name them, and
 // each picture comes from its owner.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { FOTO_WEBCAM } from "../../world/sources.js";
 import { getVideoOfPicture } from "./brownrice.js";
 import { getOnePicture, getPictureOfOwner } from "./pictures.js";

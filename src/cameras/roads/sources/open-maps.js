@@ -1,6 +1,6 @@
 // Towns, harbors, mountains and roads whose cameras stand in an open map that a town, a region or a university publishes. The map gives
 // the places, and each picture comes from its owner.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getVideoOfPicture } from "./brownrice.js";
 import { getIpcamlivePicture, getPictureOfOwner } from "./pictures.js";
 

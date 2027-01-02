@@ -1,5 +1,5 @@
 // The road cameras of the west of the United States, from the Rocky Mountains to the Pacific.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { get511Picture, getOnePicture, getOnlyVideo } from "./pictures.js";
 
 // Malheur County in the southeast of Oregon has the time of Idaho, but the desert below it does not. Its north edge lies higher in

@@ -252,9 +252,9 @@ import roadsOfMontana from "../src/cameras/roads/roads-of-montana.json";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import {
-  ONLY_VIDEO_COUNTRIES,
-  VIDEO_COUNTRIES,
-  ROAD_COUNTRY_NAMES,
+  ONLY_VIDEO_LISTS,
+  VIDEO_LISTS,
+  ROAD_LIST_NAMES,
   getRoadPictures,
   loadRoads,
 } from "../src/cameras/roads/roads.js";
@@ -263,7 +263,7 @@ import { findSpots, fixFarTown } from "../tools/road-rows.js";
 
 describe.each([
   {
-    country: "Finland",
+    title: "Finland",
     list: "finland",
     rows: finland,
     id: /^C\d{7}$/,
@@ -275,7 +275,7 @@ describe.each([
     east: 31.6,
   },
   {
-    country: "Iceland",
+    title: "Iceland",
     list: "iceland",
     rows: iceland,
     id: /^[a-z_-]+_\d$/,
@@ -287,7 +287,7 @@ describe.each([
     east: -13.4,
   },
   {
-    country: "British Columbia",
+    title: "British Columbia",
     list: "british-columbia",
     rows: britishColumbia,
     id: /^\d+$/,
@@ -299,7 +299,7 @@ describe.each([
     east: -114,
   },
   {
-    country: "Iowa",
+    title: "Iowa",
     list: "iowa",
     rows: iowa,
     id: /^(metro|restareas|rural|rwis|wwd)\/[\w-]+\.jpe?g$/i,
@@ -311,7 +311,7 @@ describe.each([
     east: -90.1,
   },
   {
-    country: "Minnesota",
+    title: "Minnesota",
     list: "minnesota",
     rows: minnesota,
     id: /^(C|D\d-C)\d+[\w-]*$/,
@@ -323,7 +323,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Kansas",
+    title: "Kansas",
     list: "kansas",
     rows: kansas,
     id: /^[\w./&-]+\.jpe?g$/i,
@@ -335,7 +335,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "North Dakota",
+    title: "North Dakota",
     list: "north-dakota",
     rows: northDakota,
     id: /^[\w.@-]+$/,
@@ -347,7 +347,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "South Dakota",
+    title: "South Dakota",
     list: "south-dakota",
     rows: southDakota,
     id: /^\w+\/\d$/,
@@ -359,7 +359,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Colorado",
+    title: "Colorado",
     list: "colorado",
     rows: colorado,
     id: /^(Snapshots\/[\w-]+|(Cellular|Douglas)\/[\w-]+\.jpg)$/,
@@ -371,7 +371,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Virginia",
+    title: "Virginia",
     list: "virginia",
     rows: virginia,
     id: /^[\w-]+$/,
@@ -383,7 +383,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Mississippi",
+    title: "Mississippi",
     list: "mississippi",
     rows: mississippi,
     id: /^[a-z]+\d\/[\w-]+$/,
@@ -395,7 +395,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Austin",
+    title: "Austin",
     list: "austin",
     rows: austin,
     id: /^\d+$/,
@@ -407,7 +407,7 @@ describe.each([
     east: -97.4,
   },
   {
-    country: "California",
+    title: "California",
     list: "california",
     rows: california,
     id: /^d\d+\/[a-z0-9]+$/,
@@ -419,7 +419,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the live videos of California",
+    title: "the live videos of California",
     list: "videos-of-california",
     rows: videosOfCalifornia,
     least: 10,
@@ -432,7 +432,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the videos of Iowa",
+    title: "the videos of Iowa",
     list: "videos-of-iowa",
     rows: videosOfIowa,
     least: 10,
@@ -445,7 +445,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Taiwan",
+    title: "Taiwan",
     list: "taiwan",
     rows: taiwan,
     id: /^0[1-8]\/[\w+()-]+$/,
@@ -457,7 +457,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the freeways of Taiwan",
+    title: "the freeways of Taiwan",
     list: "freeways-of-taiwan",
     rows: freewaysOfTaiwan,
     id: /^c\/\d+$/,
@@ -469,7 +469,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the rivers of Japan",
+    title: "the rivers of Japan",
     list: "rivers-of-japan",
     rows: riversOfJapan,
     least: 9000,
@@ -482,7 +482,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "eleven prefectures of Japan",
+    title: "eleven prefectures of Japan",
     list: "prefectures-of-japan",
     rows: prefecturesOfJapan,
     least: 900,
@@ -495,7 +495,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the national roads of Japan",
+    title: "the national roads of Japan",
     list: "national-roads-of-japan",
     rows: nationalRoadsOfJapan,
     least: 1500,
@@ -508,7 +508,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Thailand",
+    title: "Thailand",
     list: "thailand",
     rows: thailand,
     least: 50,
@@ -521,7 +521,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Keelung",
+    title: "Keelung",
     list: "keelung",
     rows: keelung,
     least: 15,
@@ -534,7 +534,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Singapore",
+    title: "Singapore",
     list: "singapore",
     rows: singapore,
     least: 7,
@@ -547,7 +547,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Niigata and Nagano",
+    title: "Niigata and Nagano",
     list: "hokuriku",
     rows: hokuriku,
     id: /^\d{6}$/,
@@ -559,7 +559,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the prefecture of Niigata",
+    title: "the prefecture of Niigata",
     list: "niigata",
     rows: niigata,
     least: 200,
@@ -572,7 +572,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the prefecture of Toyama",
+    title: "the prefecture of Toyama",
     list: "toyama",
     rows: toyama,
     least: 150,
@@ -585,7 +585,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the prefecture of Ishikawa",
+    title: "the prefecture of Ishikawa",
     list: "ishikawa",
     rows: ishikawa,
     least: 140,
@@ -598,7 +598,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the prefecture of Fukui",
+    title: "the prefecture of Fukui",
     list: "fukui",
     rows: fukui,
     least: 300,
@@ -611,7 +611,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Shirakawa-go in Japan",
+    title: "Shirakawa-go in Japan",
     list: "shirakawa-go",
     rows: shirakawaGo,
     least: 0,
@@ -624,7 +624,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Japan",
+    title: "Japan",
     list: "japan",
     rows: japan,
     id: /^[a-z-]+\/[\w.-]+$/,
@@ -636,7 +636,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Magelang",
+    title: "Magelang",
     list: "magelang",
     rows: magelang,
     least: 25,
@@ -649,7 +649,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Toronto",
+    title: "Toronto",
     list: "toronto",
     rows: toronto,
     id: /^\d{4}$/,
@@ -661,7 +661,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Newfoundland and Labrador",
+    title: "Newfoundland and Labrador",
     list: "newfoundland",
     rows: newfoundland,
     least: 40,
@@ -674,7 +674,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Oregon",
+    title: "Oregon",
     list: "oregon",
     rows: oregon,
     id: /_pid\d+\.jpg$/i,
@@ -686,7 +686,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Ohio",
+    title: "Ohio",
     list: "ohio",
     rows: ohio,
     id: /^\w+\/[\w. &-]+\.jpg$/i,
@@ -698,7 +698,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Seattle",
+    title: "Seattle",
     list: "seattle",
     rows: seattle,
     id: /^[\w-]+\.jpg$/,
@@ -710,7 +710,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Ontario",
+    title: "Ontario",
     list: "ontario",
     rows: ontario,
     id: /^\d+$/,
@@ -722,7 +722,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the rivers of the United States",
+    title: "the rivers of the United States",
     list: "american-rivers",
     rows: americanRivers,
     id: /^[A-Z]{2}_[\w-]+$/,
@@ -734,7 +734,7 @@ describe.each([
     chosen: [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA],
   },
   {
-    country: "the oceans",
+    title: "the oceans",
     list: "buoys",
     rows: buoys,
     least: 50,
@@ -747,7 +747,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Spain",
+    title: "Spain",
     list: "spain",
     rows: spain,
     id: /^\d+$/,
@@ -759,7 +759,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Málaga",
+    title: "Málaga",
     list: "malaga",
     rows: malaga,
     least: 30,
@@ -772,7 +772,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "New South Wales",
+    title: "New South Wales",
     list: "new-south-wales",
     rows: newSouthWales,
     id: /^[\w-]+$/,
@@ -784,7 +784,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the harbors of New South Wales",
+    title: "the harbors of New South Wales",
     list: "harbors-of-new-south-wales",
     rows: harborsOfNewSouthWales,
     least: 12,
@@ -797,7 +797,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Calgary",
+    title: "Calgary",
     list: "calgary",
     rows: calgary,
     id: /^\d+$/,
@@ -809,7 +809,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Surrey",
+    title: "Surrey",
     list: "surrey",
     rows: surrey,
     least: 500,
@@ -822,7 +822,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "London",
+    title: "London",
     list: "london",
     rows: london,
     id: /^0000[12]\.\d{5}$/,
@@ -834,7 +834,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Luxembourg",
+    title: "Luxembourg",
     list: "luxembourg",
     rows: luxembourg,
     least: 70,
@@ -847,7 +847,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Biscay",
+    title: "Biscay",
     list: "biscay",
     rows: biscay,
     least: 40,
@@ -860,7 +860,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Catalonia",
+    title: "Catalonia",
     list: "catalonia",
     rows: catalonia,
     least: 20,
@@ -873,7 +873,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Lyon",
+    title: "Lyon",
     list: "lyon",
     rows: lyon,
     least: 10,
@@ -886,7 +886,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Brenner motorway",
+    title: "the Brenner motorway",
     list: "brenner",
     rows: brenner,
     least: 10,
@@ -899,7 +899,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Sweden",
+    title: "Sweden",
     list: "sweden",
     rows: sweden,
     least: 700,
@@ -912,7 +912,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the weather stations at the roads of Sweden",
+    title: "the weather stations at the roads of Sweden",
     list: "weather-stations-of-sweden",
     rows: weatherStationsOfSweden,
     least: 650,
@@ -925,7 +925,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the ski areas, harbors and towns of Sweden",
+    title: "the ski areas, harbors and towns of Sweden",
     list: "places-of-sweden",
     rows: placesOfSweden,
     least: 150,
@@ -938,7 +938,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Faroe Islands",
+    title: "the Faroe Islands",
     list: "faroe-islands",
     rows: faroeIslands,
     least: 35,
@@ -951,7 +951,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the roads of Estonia",
+    title: "the roads of Estonia",
     list: "roads-of-estonia",
     rows: roadsOfEstonia,
     least: 160,
@@ -964,7 +964,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country:
+    title:
       "the harbors, villages and ski areas of Denmark, the Faroe Islands, Norway, Svalbard, Finland, Estonia and Latvia",
     list: "places-of-the-north",
     rows: placesOfTheNorth,
@@ -978,7 +978,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Czechia",
+    title: "Czechia",
     list: "czechia",
     rows: czechia,
     least: 70,
@@ -991,7 +991,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Czechia, on its main roads",
+    title: "Czechia, on its main roads",
     list: "czech-roads",
     rows: czechRoads,
     least: 1000,
@@ -1004,7 +1004,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the motorways around Venice",
+    title: "the motorways around Venice",
     list: "venetian-motorways",
     rows: venetianMotorways,
     least: 30,
@@ -1017,7 +1017,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the motorways of Italy",
+    title: "the motorways of Italy",
     list: "italian-motorways",
     rows: italianMotorways,
     least: 800,
@@ -1030,7 +1030,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the webcams of Vedetta in Italy",
+    title: "the webcams of Vedetta in Italy",
     list: "vedetta",
     rows: vedetta,
     least: 110,
@@ -1043,7 +1043,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the webcams of livespotting in Germany",
+    title: "the webcams of livespotting in Germany",
     list: "livespotting",
     rows: livespotting,
     least: 40,
@@ -1056,7 +1056,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Richmond in British Columbia",
+    title: "Richmond in British Columbia",
     list: "richmond",
     rows: richmond,
     least: 19,
@@ -1069,7 +1069,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Friuli",
+    title: "Friuli",
     list: "friuli",
     rows: friuli,
     least: 11,
@@ -1082,7 +1082,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Veneto",
+    title: "Veneto",
     list: "veneto",
     rows: veneto,
     least: 6,
@@ -1095,7 +1095,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Trentino",
+    title: "Trentino",
     list: "trentino",
     rows: trentino,
     least: 18,
@@ -1108,7 +1108,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the northwest of Italy",
+    title: "the northwest of Italy",
     list: "italian-towns",
     rows: italianTowns,
     least: 8,
@@ -1121,7 +1121,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Germany",
+    title: "Germany",
     list: "germany",
     rows: germany,
     least: 4,
@@ -1134,7 +1134,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Croatia",
+    title: "Croatia",
     list: "croatia",
     rows: croatia,
     least: 1,
@@ -1147,7 +1147,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Vigo",
+    title: "Vigo",
     list: "vigo",
     rows: vigo,
     least: 50,
@@ -1160,7 +1160,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Vitoria-Gasteiz",
+    title: "Vitoria-Gasteiz",
     list: "vitoria",
     rows: vitoria,
     least: 35,
@@ -1173,7 +1173,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Alberta",
+    title: "Alberta",
     list: "alberta",
     rows: alberta,
     id: /^\d+$/,
@@ -1185,7 +1185,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Manitoba",
+    title: "Manitoba",
     list: "manitoba",
     rows: manitoba,
     least: 30,
@@ -1198,7 +1198,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "New Brunswick",
+    title: "New Brunswick",
     list: "new-brunswick",
     rows: newBrunswick,
     least: 50,
@@ -1211,7 +1211,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Yukon",
+    title: "Yukon",
     list: "yukon",
     rows: yukon,
     least: 15,
@@ -1224,7 +1224,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Vancouver",
+    title: "Vancouver",
     list: "vancouver",
     rows: vancouver,
     id: /^[\w.-]+\.jpg$/i,
@@ -1236,7 +1236,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "York Region",
+    title: "York Region",
     list: "york-region",
     rows: yorkRegion,
     id: /^[\w-]+$/,
@@ -1248,7 +1248,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Beaufort County",
+    title: "Beaufort County",
     list: "beaufort-county",
     rows: beaufortCounty,
     least: 70,
@@ -1261,7 +1261,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Northwest Territories",
+    title: "Northwest Territories",
     list: "northwest-territories",
     rows: northwestTerritories,
     least: 10,
@@ -1274,7 +1274,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Baton Rouge",
+    title: "Baton Rouge",
     list: "baton-rouge",
     rows: batonRouge,
     id: /^[\w.-]+$/,
@@ -1286,7 +1286,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Louisiana",
+    title: "Louisiana",
     list: "louisiana",
     rows: louisiana,
     id: /^[\w.-]+$/,
@@ -1298,7 +1298,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Georgia",
+    title: "Georgia",
     list: "georgia",
     rows: georgia,
     id: /^\d+$/,
@@ -1310,7 +1310,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Florida",
+    title: "Florida",
     list: "florida",
     rows: florida,
     id: /^(chan-\d+_[a-z]|\d+)$/,
@@ -1322,7 +1322,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "South Carolina",
+    title: "South Carolina",
     list: "south-carolina",
     rows: southCarolina,
     id: /^s\d+\/[\w-]+$/,
@@ -1334,7 +1334,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "KC Scout",
+    title: "KC Scout",
     list: "kc-scout",
     rows: kcScout,
     id: /^[\w-]+\.jpg$/i,
@@ -1346,7 +1346,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Nebraska",
+    title: "Nebraska",
     list: "nebraska",
     rows: nebraska,
     id: /^[\w-]+\.jpg$/i,
@@ -1358,7 +1358,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Arizona",
+    title: "Arizona",
     list: "arizona",
     rows: arizona,
     // "143--14" is a camera, and which of its views.
@@ -1371,7 +1371,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Washington",
+    title: "Washington",
     list: "washington",
     rows: washington,
     id: /^[\w.@/ -]+\.jpg$/i,
@@ -1383,7 +1383,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Rhode Island",
+    title: "Rhode Island",
     list: "rhode-island",
     rows: rhodeIsland,
     least: 90,
@@ -1396,7 +1396,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Delaware",
+    title: "Delaware",
     list: "delaware",
     rows: delaware,
     id: /^[KNPS]CAM\d+$/,
@@ -1408,7 +1408,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Húsavík",
+    title: "Húsavík",
     list: "husavik",
     rows: husavik,
     least: 1,
@@ -1421,7 +1421,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Java",
+    title: "Java",
     list: "java",
     rows: java,
     least: 20,
@@ -1434,7 +1434,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Tasikmalaya",
+    title: "Tasikmalaya",
     list: "tasikmalaya",
     rows: tasikmalaya,
     least: 4,
@@ -1447,7 +1447,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Ciamis",
+    title: "Ciamis",
     list: "ciamis",
     rows: ciamis,
     least: 15,
@@ -1460,7 +1460,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Banjarmasin",
+    title: "Banjarmasin",
     list: "banjarmasin",
     rows: banjarmasin,
     least: 30,
@@ -1473,7 +1473,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Mataram",
+    title: "Mataram",
     list: "mataram",
     rows: mataram,
     least: 11,
@@ -1486,7 +1486,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Seoul and Ansan",
+    title: "Seoul and Ansan",
     list: "seoul",
     rows: seoul,
     least: 400,
@@ -1499,7 +1499,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "South Korea",
+    title: "South Korea",
     list: "south-korea",
     rows: southKorea,
     least: 150,
@@ -1512,7 +1512,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Tenerife",
+    title: "Tenerife",
     list: "tenerife",
     rows: tenerife,
     least: 80,
@@ -1525,7 +1525,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "São Paulo",
+    title: "São Paulo",
     list: "sao-paulo",
     rows: saoPaulo,
     least: 5,
@@ -1538,7 +1538,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the wildfire watch of California",
+    title: "the wildfire watch of California",
     list: "alert-california",
     rows: alertCalifornia,
     id: /^axis-[\w-]+$/i,
@@ -1550,7 +1550,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the wildfire watch of the West",
+    title: "the wildfire watch of the West",
     list: "alertwest",
     rows: alertwest,
     id: /^[A-Z][\w-]+$/i,
@@ -1562,7 +1562,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Montana",
+    title: "Montana",
     list: "montana",
     rows: montana,
     id: /^\w+\/[ew]$/,
@@ -1574,7 +1574,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the national parks of the United States",
+    title: "the national parks of the United States",
     list: "american-parks",
     rows: americanParks,
     least: 60,
@@ -1587,7 +1587,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Nova Scotia",
+    title: "Nova Scotia",
     list: "nova-scotia",
     rows: novaScotia,
     least: 45,
@@ -1600,7 +1600,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "North Yorkshire",
+    title: "North Yorkshire",
     list: "north-yorkshire",
     rows: northYorkshire,
     least: 18,
@@ -1613,7 +1613,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Upper Austria",
+    title: "Upper Austria",
     list: "upper-austria",
     rows: upperAustria,
     id: /^\d+\/KAM[1-4]$/,
@@ -1625,7 +1625,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Oulu",
+    title: "Oulu",
     list: "oulu",
     rows: oulu,
     least: 20,
@@ -1638,7 +1638,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Langley",
+    title: "Langley",
     list: "langley",
     rows: langley,
     least: 8,
@@ -1651,7 +1651,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Catalan Pyrenees",
+    title: "the Catalan Pyrenees",
     list: "catalan-pyrenees",
     rows: catalanPyrenees,
     least: 4,
@@ -1664,7 +1664,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the volcanoes of Sicily",
+    title: "the volcanoes of Sicily",
     list: "sicilian-volcanoes",
     rows: sicilianVolcanoes,
     least: 6,
@@ -1677,7 +1677,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the harbor of Ronco sopra Ascona",
+    title: "the harbor of Ronco sopra Ascona",
     list: "ronco",
     rows: ronco,
     least: 0,
@@ -1690,7 +1690,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Livigno",
+    title: "Livigno",
     list: "livigno",
     rows: livigno,
     least: 2,
@@ -1703,7 +1703,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Outer Hebrides",
+    title: "the Outer Hebrides",
     list: "outer-hebrides",
     rows: outerHebrides,
     least: 7,
@@ -1716,7 +1716,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the weather office of Iceland",
+    title: "the weather office of Iceland",
     list: "icelandic-weather",
     rows: icelandicWeather,
     least: 2,
@@ -1729,7 +1729,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the harbor of Vopnafjörður",
+    title: "the harbor of Vopnafjörður",
     list: "vopnafjordur",
     rows: vopnafjordur,
     least: 2,
@@ -1742,7 +1742,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Squamish",
+    title: "Squamish",
     list: "squamish",
     rows: squamish,
     least: 1,
@@ -1755,7 +1755,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the harbors of Langanes",
+    title: "the harbors of Langanes",
     list: "langanes",
     rows: langanes,
     least: 3,
@@ -1768,7 +1768,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Canterbury in New Zealand",
+    title: "Canterbury in New Zealand",
     list: "canterbury",
     rows: canterbury,
     least: 3,
@@ -1781,7 +1781,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Horizons region in New Zealand",
+    title: "the Horizons region in New Zealand",
     list: "horizons",
     rows: horizons,
     least: 20,
@@ -1794,7 +1794,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Southland in New Zealand",
+    title: "Southland in New Zealand",
     list: "southland",
     rows: southland,
     least: 14,
@@ -1807,7 +1807,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Wyoming",
+    title: "Wyoming",
     list: "wyoming",
     rows: wyoming,
     least: 400,
@@ -1820,7 +1820,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Puerto Rico",
+    title: "Puerto Rico",
     list: "puerto-rico",
     rows: puertoRico,
     least: 30,
@@ -1833,7 +1833,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Arlington",
+    title: "Arlington",
     list: "arlington",
     rows: arlington,
     least: 60,
@@ -1846,7 +1846,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Kirkland",
+    title: "Kirkland",
     list: "kirkland",
     rows: kirkland,
     least: 25,
@@ -1859,7 +1859,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "CAMNET",
+    title: "CAMNET",
     list: "camnet",
     rows: camnet,
     least: 11,
@@ -1872,7 +1872,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Peru",
+    title: "Peru",
     list: "peru",
     rows: peru,
     least: 10,
@@ -1885,7 +1885,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Ecuador",
+    title: "Ecuador",
     list: "ecuador",
     rows: ecuador,
     least: 10,
@@ -1898,7 +1898,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Guatemala",
+    title: "Guatemala",
     list: "guatemala",
     rows: guatemala,
     least: 3,
@@ -1911,7 +1911,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Costa Rica",
+    title: "Costa Rica",
     list: "costa-rica",
     rows: costaRica,
     least: 5,
@@ -1924,7 +1924,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Otari in Japan",
+    title: "Otari in Japan",
     list: "otari",
     rows: otari,
     least: 3,
@@ -1937,7 +1937,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Shichikashuku in Japan",
+    title: "Shichikashuku in Japan",
     list: "shichikashuku",
     rows: shichikashuku,
     least: 0,
@@ -1950,7 +1950,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Macao",
+    title: "Macao",
     list: "macao",
     rows: macao,
     least: 50,
@@ -1963,7 +1963,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the ports of the Cayman Islands",
+    title: "the ports of the Cayman Islands",
     list: "cayman-islands",
     rows: caymanIslands,
     least: 5,
@@ -1976,7 +1976,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the webcams of Poland",
+    title: "the webcams of Poland",
     list: "webcams-of-poland",
     rows: webcamsOfPoland,
     least: 350,
@@ -1989,7 +1989,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "single owners in the east of Europe",
+    title: "single owners in the east of Europe",
     list: "east-europe",
     rows: eastEurope,
     least: 70,
@@ -2002,7 +2002,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "live videos in the east of Europe",
+    title: "live videos in the east of Europe",
     list: "videos-of-east-europe",
     rows: eastEuropeVideos,
     least: 85,
@@ -2015,7 +2015,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "roads and cities of Turkey",
+    title: "roads and cities of Turkey",
     list: "roads-and-cities-of-turkey",
     rows: roadsAndCitiesOfTurkey,
     least: 7,
@@ -2028,7 +2028,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Medellín",
+    title: "Medellín",
     list: "medellin",
     rows: medellin,
     least: 70,
@@ -2041,7 +2041,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "single owners in Latin America",
+    title: "single owners in Latin America",
     list: "latin-america",
     rows: latinAmerica,
     least: 40,
@@ -2054,7 +2054,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the live videos of the Balearic Islands",
+    title: "the live videos of the Balearic Islands",
     list: "balearic-islands",
     rows: balearicIslands,
     least: 120,
@@ -2067,7 +2067,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "live videos in Latin America",
+    title: "live videos in Latin America",
     list: "videos-of-latin-america",
     rows: latinAmericaVideos,
     least: 30,
@@ -2080,7 +2080,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the motorways of England",
+    title: "the motorways of England",
     list: "england",
     rows: england,
     least: 1500,
@@ -2093,7 +2093,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "skylines, beaches and ski slopes of the United States",
+    title: "skylines, beaches and ski slopes of the United States",
     list: "american-views",
     rows: americanViews,
     least: 90,
@@ -2106,7 +2106,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "volcanoes, coasts and squares from Hawaii and Alaska to Mexico",
+    title: "volcanoes, coasts and squares from Hawaii and Alaska to Mexico",
     list: "views-of-the-west",
     rows: viewsOfTheWest,
     least: 30,
@@ -2119,7 +2119,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "towns, clubs and companies from Norway to Greece",
+    title: "towns, clubs and companies from Norway to Greece",
     list: "european-views",
     rows: europeanViews,
     least: 30,
@@ -2132,7 +2132,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "towns, harbors and ski centers of Greece",
+    title: "towns, harbors and ski centers of Greece",
     list: "views-of-greece",
     rows: viewsOfGreece,
     least: 50,
@@ -2145,7 +2145,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Wales",
+    title: "Wales",
     list: "wales",
     rows: wales,
     least: 100,
@@ -2158,7 +2158,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the north-east of England",
+    title: "the north-east of England",
     list: "north-east-england",
     rows: northEastEngland,
     least: 250,
@@ -2171,7 +2171,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Nottinghamshire",
+    title: "Nottinghamshire",
     list: "nottinghamshire",
     rows: nottinghamshire,
     least: 150,
@@ -2184,7 +2184,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Wallonia",
+    title: "Wallonia",
     list: "wallonia",
     rows: wallonia,
     least: 150,
@@ -2197,7 +2197,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "foto-webcam.eu",
+    title: "foto-webcam.eu",
     list: "foto-webcam",
     rows: fotoWebcam,
     least: 120,
@@ -2210,7 +2210,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "terra-hd.com",
+    title: "terra-hd.com",
     list: "terra-hd",
     rows: terraHd,
     least: 100,
@@ -2223,7 +2223,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the weather watchers of Valencia",
+    title: "the weather watchers of Valencia",
     list: "valencia",
     rows: valencia,
     least: 100,
@@ -2236,7 +2236,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the highways of New Zealand",
+    title: "the highways of New Zealand",
     list: "new-zealand",
     rows: newZealand,
     least: 200,
@@ -2249,7 +2249,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Queensland",
+    title: "Queensland",
     list: "queensland",
     rows: queensland,
     least: 180,
@@ -2262,7 +2262,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the flood cameras of Queensland",
+    title: "the flood cameras of Queensland",
     list: "floods-of-queensland",
     rows: floodsOfQueensland,
     least: 120,
@@ -2275,7 +2275,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the airfields of Oceania",
+    title: "the airfields of Oceania",
     list: "airfields-of-oceania",
     rows: airfieldsOfOceania,
     least: 300,
@@ -2288,7 +2288,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Kenya",
+    title: "Kenya",
     list: "kenya",
     rows: kenya,
     least: 60,
@@ -2301,7 +2301,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Namibia",
+    title: "Namibia",
     list: "namibia",
     rows: namibia,
     least: 7,
@@ -2314,7 +2314,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Hong Kong",
+    title: "Hong Kong",
     list: "hong-kong",
     rows: hongKong,
     least: 30,
@@ -2327,7 +2327,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the roads of Hong Kong",
+    title: "the roads of Hong Kong",
     list: "roads-of-hong-kong",
     rows: roadsOfHongKong,
     least: 900,
@@ -2340,7 +2340,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the roads of Slovenia",
+    title: "the roads of Slovenia",
     list: "roads-of-slovenia",
     rows: roadsOfSlovenia,
     least: 450,
@@ -2354,7 +2354,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the volcanoes of Kamchatka",
+    title: "the volcanoes of Kamchatka",
     list: "kamchatka",
     rows: kamchatka,
     least: 18,
@@ -2367,7 +2367,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "live videos of Astrakhan, Aktau and Kyrgyzstan",
+    title: "live videos of Astrakhan, Aktau and Kyrgyzstan",
     list: "videos-of-central-asia",
     rows: centralAsiaVideos,
     least: 70,
@@ -2380,7 +2380,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the national roads of South Africa",
+    title: "the national roads of South Africa",
     list: "south-africa",
     rows: southAfrica,
     least: 250,
@@ -2393,7 +2393,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Ho Chi Minh City",
+    title: "Ho Chi Minh City",
     list: "ho-chi-minh-city",
     rows: hoChiMinhCity,
     least: 400,
@@ -2406,7 +2406,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the cities of Taiwan",
+    title: "the cities of Taiwan",
     list: "cities-of-taiwan",
     rows: citiesOfTaiwan,
     least: 750,
@@ -2419,7 +2419,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "more freeways of Taiwan",
+    title: "more freeways of Taiwan",
     list: "more-freeways-of-taiwan",
     rows: moreFreewaysOfTaiwan,
     id: /^(c\/\d+|n5\/[\da-f-]{36}|twipcam\/[nt]\d+[a-z]?-[\da-z-]+)$/,
@@ -2431,7 +2431,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the rivers of Taiwan",
+    title: "the rivers of Taiwan",
     list: "rivers-of-taiwan",
     rows: riversOfTaiwan,
     id: /^[a-z-]+\/n?\d{6}$/,
@@ -2443,7 +2443,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the skies of Taiwan",
+    title: "the skies of Taiwan",
     list: "skies-of-taiwan",
     rows: skiesOfTaiwan,
     least: 60,
@@ -2456,7 +2456,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "resorts with a picture",
+    title: "resorts with a picture",
     list: "resorts",
     rows: resorts,
     least: 18,
@@ -2469,7 +2469,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "ski areas of the United States",
+    title: "ski areas of the United States",
     list: "ski-areas",
     rows: skiAreas,
     least: 60,
@@ -2482,7 +2482,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Blue Ridge",
+    title: "the Blue Ridge",
     list: "blue-ridge",
     rows: blueRidge,
     least: 30,
@@ -2495,7 +2495,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "resorts with a video",
+    title: "resorts with a video",
     list: "resort-videos",
     rows: resortVideos,
     least: 7,
@@ -2508,7 +2508,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "videos over Brownrice",
+    title: "videos over Brownrice",
     list: "brownrice",
     rows: brownrice,
     least: 20,
@@ -2521,7 +2521,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Serang",
+    title: "Serang",
     list: "serang",
     rows: serang,
     least: 5,
@@ -2534,7 +2534,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Pekanbaru",
+    title: "Pekanbaru",
     list: "pekanbaru",
     rows: pekanbaru,
     least: 10,
@@ -2547,7 +2547,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the toll roads of Indonesia",
+    title: "the toll roads of Indonesia",
     list: "toll-roads-of-indonesia",
     rows: tollRoadsOfIndonesia,
     least: 250,
@@ -2560,7 +2560,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the towns of Indonesia",
+    title: "the towns of Indonesia",
     list: "towns-of-indonesia",
     rows: townsOfIndonesia,
     least: 60,
@@ -2573,7 +2573,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Bantul",
+    title: "Bantul",
     list: "bantul",
     rows: bantul,
     least: 12,
@@ -2586,7 +2586,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Tapin",
+    title: "Tapin",
     list: "tapin",
     rows: tapin,
     least: 8,
@@ -2599,7 +2599,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Semarang",
+    title: "Semarang",
     list: "semarang",
     rows: semarang,
     least: 12,
@@ -2612,7 +2612,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Akureyri in Iceland",
+    title: "Akureyri in Iceland",
     list: "akureyri",
     rows: akureyri,
     least: 12,
@@ -2625,7 +2625,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Indiana",
+    title: "Indiana",
     list: "indiana",
     rows: indiana,
     least: 600,
@@ -2638,7 +2638,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Massachusetts",
+    title: "Massachusetts",
     list: "massachusetts",
     rows: massachusetts,
     least: 120,
@@ -2651,7 +2651,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Missouri",
+    title: "Missouri",
     list: "missouri",
     rows: missouri,
     least: 700,
@@ -2664,7 +2664,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Houston",
+    title: "Houston",
     list: "houston",
     rows: houston,
     least: 800,
@@ -2677,7 +2677,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Ottawa",
+    title: "Ottawa",
     list: "ottawa",
     rows: ottawa,
     least: 250,
@@ -2690,7 +2690,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Saskatchewan",
+    title: "Saskatchewan",
     list: "saskatchewan",
     rows: saskatchewan,
     least: 40,
@@ -2703,7 +2703,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Alaska",
+    title: "Alaska",
     list: "alaska",
     rows: alaska,
     least: 250,
@@ -2716,7 +2716,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "New York",
+    title: "New York",
     list: "new-york",
     rows: newYork,
     least: 1000,
@@ -2729,7 +2729,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Maryland",
+    title: "Maryland",
     list: "maryland",
     rows: maryland,
     least: 450,
@@ -2742,7 +2742,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Tennessee",
+    title: "Tennessee",
     list: "tennessee",
     rows: tennessee,
     least: 450,
@@ -2755,7 +2755,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Michigan",
+    title: "Michigan",
     list: "michigan",
     rows: michigan,
     least: 450,
@@ -2768,7 +2768,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Wisconsin",
+    title: "Wisconsin",
     list: "wisconsin",
     rows: wisconsin,
     least: 350,
@@ -2781,7 +2781,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Nevada",
+    title: "Nevada",
     list: "nevada",
     rows: nevada,
     least: 400,
@@ -2794,7 +2794,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Pennsylvania",
+    title: "Pennsylvania",
     list: "pennsylvania",
     rows: pennsylvania,
     least: 500,
@@ -2807,7 +2807,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "King County around Seattle",
+    title: "King County around Seattle",
     list: "king-county",
     rows: kingCounty,
     least: 25,
@@ -2820,7 +2820,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Montana's weather stations on the roads",
+    title: "Montana's weather stations on the roads",
     list: "roads-of-montana",
     rows: roadsOfMontana,
     least: 250,
@@ -2833,7 +2833,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Ireland",
+    title: "Ireland",
     list: "ireland",
     rows: ireland,
     least: 200,
@@ -2846,7 +2846,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Andorra",
+    title: "Andorra",
     list: "andorra",
     rows: andorra,
     least: 60,
@@ -2859,7 +2859,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Alpes-Maritimes",
+    title: "the Alpes-Maritimes",
     list: "alpes-maritimes",
     rows: alpesMaritimes,
     least: 80,
@@ -2872,7 +2872,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Haute-Loire",
+    title: "Haute-Loire",
     list: "haute-loire",
     rows: hauteLoire,
     least: 18,
@@ -2885,7 +2885,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Isère",
+    title: "Isère",
     list: "isere",
     rows: isere,
     least: 40,
@@ -2898,7 +2898,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Lesser Poland",
+    title: "Lesser Poland",
     list: "lesser-poland",
     rows: lesserPoland,
     least: 110,
@@ -2911,7 +2911,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Bavaria",
+    title: "Bavaria",
     list: "bavaria",
     rows: bavaria,
     least: 400,
@@ -2924,7 +2924,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the motorways of Austria",
+    title: "the motorways of Austria",
     list: "austrian-motorways",
     rows: austrianMotorways,
     least: 360,
@@ -2937,7 +2937,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Tyrol",
+    title: "Tyrol",
     list: "tyrol",
     rows: tyrol,
     least: 150,
@@ -2950,7 +2950,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Hungary",
+    title: "Hungary",
     list: "hungary",
     rows: hungary,
     least: 500,
@@ -2963,7 +2963,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "South Tyrol",
+    title: "South Tyrol",
     list: "south-tyrol",
     rows: southTyrol,
     least: 90,
@@ -2976,7 +2976,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Bohemian Forest",
+    title: "the Bohemian Forest",
     list: "bohemian-forest",
     rows: bohemianForest,
     least: 20,
@@ -2989,7 +2989,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the passes of the Vosges",
+    title: "the passes of the Vosges",
     list: "vosges",
     rows: vosges,
     least: 10,
@@ -3002,7 +3002,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Szczecin",
+    title: "Szczecin",
     list: "szczecin",
     rows: szczecin,
     least: 3,
@@ -3015,7 +3015,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Zernez",
+    title: "Zernez",
     list: "zernez",
     rows: zernez,
     least: 3,
@@ -3028,7 +3028,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "small countries of Europe",
+    title: "small countries of Europe",
     list: "small-countries-of-europe",
     rows: smallCountries,
     least: 40,
@@ -3041,7 +3041,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "live videos of small countries of Europe",
+    title: "live videos of small countries of Europe",
     list: "videos-of-small-countries",
     rows: smallCountryVideos,
     least: 30,
@@ -3054,7 +3054,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the roads of Croatia",
+    title: "the roads of Croatia",
     list: "croatian-roads",
     rows: croatianRoads,
     least: 400,
@@ -3067,7 +3067,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the valleys of Switzerland",
+    title: "the valleys of Switzerland",
     list: "swiss-valleys",
     rows: swissValleys,
     least: 8,
@@ -3080,7 +3080,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the road to the Gotthard",
+    title: "the road to the Gotthard",
     list: "gotthard",
     rows: gotthard,
     least: 10,
@@ -3093,7 +3093,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the mountains, lakes and towns of feratel",
+    title: "the mountains, lakes and towns of feratel",
     list: "feratel",
     rows: feratel,
     least: 900,
@@ -3106,7 +3106,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Dolomites and the valleys around them",
+    title: "the Dolomites and the valleys around them",
     list: "dolomites",
     rows: dolomites,
     least: 90,
@@ -3119,7 +3119,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the peaks of Southern California",
+    title: "the peaks of Southern California",
     list: "peaks-of-san-diego",
     rows: peaksOfSanDiego,
     least: 120,
@@ -3132,7 +3132,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the open views of the world",
+    title: "the open views of the world",
     list: "open-views",
     rows: openViews,
     least: 100,
@@ -3145,7 +3145,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the wide views of Panomax",
+    title: "the wide views of Panomax",
     list: "panomax",
     rows: panomax,
     least: 550,
@@ -3158,7 +3158,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the wide views of Roundshot",
+    title: "the wide views of Roundshot",
     list: "roundshot",
     rows: roundshot,
     least: 70,
@@ -3171,7 +3171,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the ski areas of Webcam-HD",
+    title: "the ski areas of Webcam-HD",
     list: "webcam-hd",
     rows: webcamHd,
     least: 90,
@@ -3184,7 +3184,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the views of Skaping",
+    title: "the views of Skaping",
     list: "skaping",
     rows: skaping,
     least: 380,
@@ -3197,7 +3197,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Idaho",
+    title: "Idaho",
     list: "idaho",
     rows: idaho,
     least: 200,
@@ -3210,7 +3210,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Nevada, as pictures",
+    title: "Nevada, as pictures",
     list: "roads-of-nevada",
     rows: roadsOfNevada,
     least: 80,
@@ -3223,7 +3223,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Connecticut",
+    title: "Connecticut",
     list: "connecticut",
     rows: connecticut,
     least: 300,
@@ -3236,7 +3236,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "Maine, New Hampshire and Vermont",
+    title: "Maine, New Hampshire and Vermont",
     list: "new-england",
     rows: newEngland,
     least: 250,
@@ -3249,7 +3249,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the small airports of Alaska",
+    title: "the small airports of Alaska",
     list: "airfields-of-alaska",
     rows: airfieldsOfAlaska,
     least: 90,
@@ -3262,7 +3262,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the volcanoes of the United States",
+    title: "the volcanoes of the United States",
     list: "american-volcanoes",
     rows: americanVolcanoes,
     least: 10,
@@ -3275,7 +3275,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the airfields of Europe",
+    title: "the airfields of Europe",
     list: "airfields-of-europe",
     rows: airfieldsOfEurope,
     least: 300,
@@ -3288,7 +3288,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the roads of east Japan",
+    title: "the roads of east Japan",
     list: "roads-of-east-japan",
     rows: roadsOfEastJapan,
     least: 180,
@@ -3301,7 +3301,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the waters and expressways of Japan",
+    title: "the waters and expressways of Japan",
     list: "waters-and-expressways-of-japan",
     rows: watersAndExpresswaysOfJapan,
     least: 130,
@@ -3314,7 +3314,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the views of Lombardy",
+    title: "the views of Lombardy",
     list: "views-of-lombardy",
     rows: viewsOfLombardy,
     least: 90,
@@ -3327,7 +3327,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the state roads of eastern France",
+    title: "the state roads of eastern France",
     list: "national-roads-of-france",
     rows: nationalRoadsOfFrance,
     least: 50,
@@ -3340,7 +3340,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the Aosta Valley",
+    title: "the Aosta Valley",
     list: "aosta-valley",
     rows: aostaValley,
     least: 10,
@@ -3353,7 +3353,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the weather cameras of Belgium",
+    title: "the weather cameras of Belgium",
     list: "weather-cameras-of-belgium",
     rows: belgianWeather,
     least: 8,
@@ -3366,7 +3366,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the towns of North America",
+    title: "the towns of North America",
     list: "towns-of-north-america",
     rows: townsOfNorthAmerica,
     least: 50,
@@ -3379,7 +3379,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the views from open maps",
+    title: "the views from open maps",
     list: "views-from-open-maps",
     rows: viewsFromOpenMaps,
     least: 50,
@@ -3392,7 +3392,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the single views",
+    title: "the single views",
     list: "single-views",
     rows: singleViews,
     least: 100,
@@ -3405,7 +3405,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the live videos of France",
+    title: "the live videos of France",
     list: "viewsurf",
     rows: viewsurf,
     least: 50,
@@ -3418,7 +3418,7 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
-    country: "the weather stations of WeatherSTEM",
+    title: "the weather stations of WeatherSTEM",
     list: "weatherstem",
     rows: weatherstem,
     id: /^[\w-]+(\/[\w-]+){2}$/,
@@ -3429,9 +3429,9 @@ describe.each([
     east: -64.5,
     chosen: CAMERAS_OF_THE_WORLD,
   },
-])("the road cameras of $country", ({ rows, least = 100, ...rest }) => {
+])("the road cameras of $title", ({ rows, least = 100, ...rest }) => {
   const { list, id, road, chosen, south, north, west, east } = rest;
-  it("each have an id for the picture, a name, a spot and a place in the country", () => {
+  it("each have an id for the picture, a name, a spot and a place in its area", () => {
     expect(rows.length).toBeGreaterThan(least);
     for (const [row, name, spot, latitude, longitude] of rows) {
       expect(row).toMatch(id);
@@ -3464,11 +3464,11 @@ describe.each([
 });
 
 it("no road camera has the name of a town far away", async () => {
-  for (const country of ROAD_COUNTRY_NAMES) {
-    const cameras = await loadRoads(country);
+  for (const listName of ROAD_LIST_NAMES) {
+    const cameras = await loadRoads(listName);
     const isFar = ({ id, name, spot, latitude, longitude }) =>
       fixFarTown([id, name, spot, latitude, longitude])[1] !== name;
-    expect(cameras.filter(isFar), country).toEqual([]);
+    expect(cameras.filter(isFar), listName).toEqual([]);
   }
 });
 
@@ -3504,14 +3504,14 @@ it("no tool asks the owners that refuse scripts, only the browser of a visitor",
   }
 });
 
-it("a source is marked for videos exactly when one of its cameras has a video, and for only videos when none has a picture", async () => {
-  for (const country of ROAD_COUNTRY_NAMES) {
-    const cameras = await loadRoads(country);
-    expect(cameras.some(isLiveVideo), country).toBe(VIDEO_COUNTRIES.has(country));
-    const isMarked = ONLY_VIDEO_COUNTRIES.has(country);
+it("a list is marked for videos exactly when one of its cameras has a video, and for only videos when none has a picture", async () => {
+  for (const listName of ROAD_LIST_NAMES) {
+    const cameras = await loadRoads(listName);
+    expect(cameras.some(isLiveVideo), listName).toBe(VIDEO_LISTS.has(listName));
+    const isMarked = ONLY_VIDEO_LISTS.has(listName);
     expect(
       cameras.filter((camera) => hasOnlyVideo(camera) !== isMarked),
-      country,
+      listName,
     ).toEqual([]);
   }
 });

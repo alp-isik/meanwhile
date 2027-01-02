@@ -14,7 +14,7 @@ import { createCameras, findNearestOfAll, loadCameras } from "./cameras.js";
 import counts from "./counts.json";
 import { askForDown, countWithoutDown } from "./down.js";
 import { canPlayStreams } from "./play-stream.js";
-import { ROAD_COUNTRY_NAMES, findRoadCountry, loadRoads } from "./roads/roads.js";
+import { ROAD_LIST_NAMES, findRoadList, loadRoads } from "./roads/roads.js";
 
 // What fills the globe around the best ones of each kind, the best first. filmsAlone: the same videos as films, for who sees only
 // videos, where they give way to no camera. roads: all road cameras with a picture. roadPicturesAlone and roadVideosAlone: the ones of them
@@ -174,9 +174,9 @@ export function createCameraLists({ windy, station = null, createDots, onDots, o
     return moreFilmsLoading;
   }
 
-  // The countries whose road cameras are here.
-  const roadCountriesHere = new Set();
-  // By country: a promise that gives true when its list is here.
+  // The names of the road lists that are here.
+  const roadListsHere = new Set();
+  // By the name of a road list: a promise that gives true when its list is here.
   const roadsLoading = new Map();
   let lastTurn = Promise.resolve();
 
@@ -228,40 +228,40 @@ export function createCameraLists({ windy, station = null, createDots, onDots, o
     await addRoadsAlone();
   }
 
-  async function startRoads(country) {
+  async function startRoads(listName) {
     // The live videos keep their place before the roads.
-    const [rows] = await Promise.all([loadRoads(country), askMoreFilms()]);
-    // The dots of two countries never come in one frame.
+    const [rows] = await Promise.all([loadRoads(listName), askMoreFilms()]);
+    // The dots of two lists never come in one frame.
     const added = lastTurn.then(() => addRoads(rows.filter(isUp)));
-    // One that fails holds up no other country.
+    // One that fails holds up no other list.
     lastTurn = added.catch(() => {});
     await added;
-    roadCountriesHere.add(country);
+    roadListsHere.add(listName);
     more.windy?.giveWay();
     onList("roads");
   }
 
-  function askRoadsOf(country) {
-    if (!roadsLoading.has(country)) {
-      const loading = startRoads(country).then(
+  function askRoadsOf(listName) {
+    if (!roadsLoading.has(listName)) {
+      const loading = startRoads(listName).then(
         () => true,
         (error) => {
           console.error(error);
-          roadsLoading.delete(country);
+          roadsLoading.delete(listName);
           return false;
         },
       );
-      roadsLoading.set(country, loading);
+      roadsLoading.set(listName, loading);
     }
-    return roadsLoading.get(country);
+    return roadsLoading.get(listName);
   }
 
-  // Loads the list of each country one time, however often it is asked. Gives true when all are here. The other cameras come first.
-  async function askRoads(countries) {
+  // Loads each of these road lists one time, however often it is asked. Gives true when all are here. The other cameras come first.
+  async function askRoads(listNames) {
     if (kinds.all === null) {
       return false;
     }
-    const answers = await Promise.all(countries.map(askRoadsOf));
+    const answers = await Promise.all(listNames.map(askRoadsOf));
     await aloneTurn;
     return answers.every((isHere) => isHere);
   }
@@ -324,7 +324,7 @@ export function createCameraLists({ windy, station = null, createDots, onDots, o
   async function loadAll() {
     let missing = navigator.connection?.saveData
       ? []
-      : [askMoreFilms, ...ROAD_COUNTRY_NAMES.map((country) => () => askRoads([country]))];
+      : [askMoreFilms, ...ROAD_LIST_NAMES.map((listName) => () => askRoads([listName]))];
 
     async function askMissing() {
       const failed = [];
@@ -365,9 +365,9 @@ export function createCameraLists({ windy, station = null, createDots, onDots, o
     if (isStation(id)) {
       return station !== null;
     }
-    const country = findRoadCountry(id);
-    if (country !== null) {
-      return !roadCountriesHere.has(country);
+    const listName = findRoadList(id);
+    if (listName !== null) {
+      return !roadListsHere.has(listName);
     }
     if (windy !== null && isWindyAddress(id)) {
       return true;
@@ -390,8 +390,8 @@ export function createCameraLists({ windy, station = null, createDots, onDots, o
     if (windy !== null && isWindyAddress(id)) {
       return askWindyOf(id);
     }
-    const country = findRoadCountry(id);
-    return country === null ? askMoreFilms() : askRoads([country]);
+    const listName = findRoadList(id);
+    return listName === null ? askMoreFilms() : askRoads([listName]);
   }
 
   // The lists whose cameras this browser can play. Their dots show either way, but nobody is led to one that stays dark.

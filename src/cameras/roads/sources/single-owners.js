@@ -1,6 +1,6 @@
 // The airfields of Europe, and single cameras all over the world: a sailing club, a hotel, a small airport. The open index Argus names them,
 // and each picture comes from its owner.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getPictureOfOwner } from "./pictures.js";
 
 const ARGUS = {

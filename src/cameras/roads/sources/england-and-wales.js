@@ -1,5 +1,5 @@
 // The motorways of England and Wales, and the streets of the north-east of England and of Nottinghamshire. London and the councils stand in europe.js.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getOnePicture } from "./pictures.js";
 
 const getZone = () => "Europe/London";

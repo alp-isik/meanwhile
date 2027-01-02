@@ -1,5 +1,5 @@
 // The cameras of the national roads of South Africa, of the airstrips and parks of Kenya, and of the lodges of Namibia.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getOnePicture } from "./pictures.js";
 
 export const CAMERAS_OF_AFRICA = {

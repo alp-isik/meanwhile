@@ -1,5 +1,5 @@
 // The road cameras of South America: São Paulo in Brazil, and the ones that watch the volcanoes of Peru and Ecuador.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getOnePicture } from "./pictures.js";
 
 export const ROADS_OF_SOUTH_AMERICA = {

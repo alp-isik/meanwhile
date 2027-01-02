@@ -1,4 +1,4 @@
-// The names of all sources of road cameras, in the order that their lists load. Each new one in sources/ needs its name here too.
+// The names of all road lists, in the order that they load. Each new one in sources/ needs its name here too.
 export const LOAD_ORDER = [
   "norway",
   "finland",

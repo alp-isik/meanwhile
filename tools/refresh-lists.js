@@ -19,7 +19,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
-import { getRoadPictures, listRoadCountries, toRoadAddress } from "../src/cameras/roads/roads.js";
+import { findRoadListsNear, getRoadPictures, toRoadAddress } from "../src/cameras/roads/roads.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CLOSED, makeAsker } from "./leads/ask-hosts.js";
 import { loadFiles, readIds, readRows } from "./refresh/load-list.js";
@@ -47,7 +47,7 @@ const readJson = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 const readSaid = (name) => readJson(new URL(`${name}.json`, SAID)).catch(() => null);
 const getList = (name) => new URL(`${name}.json`, ROADS);
 const isInBox = (name, [, , , latitude, longitude]) =>
-  listRoadCountries({ latitude, longitude }, INSIDE_KM).includes(name);
+  findRoadListsNear({ latitude, longitude }, INSIDE_KM).includes(name);
 
 async function writeSaid(name, said) {
   const lines = Object.entries(said)

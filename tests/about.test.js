@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
 import { loadCameras } from "../src/cameras/cameras.js";
-import { ROAD_COUNTRIES } from "../src/cameras/roads/roads.js";
+import { ROAD_SOURCES } from "../src/cameras/roads/roads.js";
 import globePage from "../index.html?raw";
 import sources from "../docs/sources.md?raw";
 import page from "../src/screen/about/about.html?raw";
@@ -21,7 +21,7 @@ it("names every source of a camera once, with its license and both links", async
 });
 
 it("links each source of the road cameras to the page that the list of sources names", () => {
-  const links = ROAD_COUNTRIES.map(({ source }) => source.link);
+  const links = ROAD_SOURCES.map(({ source }) => source.link);
   expect(links.filter((link) => !sources.includes(link))).toEqual([]);
 });
 

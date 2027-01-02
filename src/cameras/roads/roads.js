@@ -1,19 +1,19 @@
 // The road cameras: they fill the globe with smaller dots, and show a town that has no other camera. They are never in random or the
-// tour. The lists load one after the other when the app has nothing else to do, or at once when someone needs a country.
+// tour. The lists load one after the other when the app has nothing else to do, or at once when someone needs one.
 //
-// A source is a country, a part of one or a city. It stands in sources/, in the file of its part of the world, by its name. That name
-// stands in the address of its cameras: do not change it.
-//   loadRows: its list.
+// A list is a country, a part of one, a city, or one kind of place such as ski areas. It stands in sources/, in the file of its part of
+// the world or of its kind, by its name. That name stands in the address of its cameras: do not change it.
+//   loadRows: its rows.
 //   box: it holds all places of the list, or a few boxes hold them together.
 //   getZone(place, video): the time zone there.
 //   source: who gives the pictures, the same for all of its cameras. Or sources, when each town of a list gives its own: then the number
 //   of a camera starts with the name of its source, as in "locana/telessio1".
 //   getPictures(id, video): the parts of a camera that say where its picture and its video are, and what of them shows. It may name the
 //   source of that one camera too: mountain-views.js has a list where each picture has another owner.
-//   hasOnlyVideos: true for a source with no pictures at all: then both pictures are null.
-//   hasVideos: true for a source with pictures where some cameras or all have a video too. A camera with a video is a live video.
+//   hasOnlyVideos: true for a list with no pictures at all: then both pictures are null.
+//   hasVideos: true for a list with pictures where some cameras or all have a video too. A camera with a video is a live video.
 //
-// A list is a file <name>.json with a row for each camera: [id, name, spot, latitude, longitude, video]. id: the number of the
+// Its rows are in the file <name>.json, one for each camera: [id, name, spot, latitude, longitude, video]. id: the number of the
 // picture at its source. name: the nearest town or place. spot: the road and its direction. video: only for a camera with an open live
 // video, the part of its address that is its own. tools/build-roads.js makes them. A list that spans many time zones has the
 // zone of each camera there.
@@ -32,6 +32,7 @@ import { CAMERAS_OF_EAST_EUROPE } from "./sources/east-europe.js";
 import { ROADS_OF_ENGLAND_AND_WALES } from "./sources/england-and-wales.js";
 import { ROADS_OF_EUROPE } from "./sources/europe.js";
 import { ITALIAN_TOWNS } from "./sources/italian-towns.js";
+import { ROADS_OF_JAPAN } from "./sources/japan.js";
 import { MOUNTAIN_VIEWS } from "./sources/mountain-views.js";
 import { CAMERAS_OF_LATIN_AMERICA } from "./sources/latin-america.js";
 import { NORDIC_ROADS } from "./sources/nordic.js";
@@ -56,7 +57,7 @@ import { ROADS_OF_USA_WEST } from "./sources/usa-west.js";
 import { GREECE } from "./sources/greece.js";
 import { VIEWS_OF_MANY_OWNERS } from "./sources/views-of-many-owners.js";
 
-const COUNTRIES = {
+const LISTS = {
   ...NORDIC_ROADS,
   ...PLACES_OF_THE_NORTH,
   ...ROADS_OF_EUROPE,
@@ -75,6 +76,7 @@ const COUNTRIES = {
   ...ROADS_OF_CENTRAL_AMERICA,
   ...ROADS_OF_SOUTH_AMERICA,
   ...ROADS_OF_ASIA,
+  ...ROADS_OF_JAPAN,
   ...ROADS_OF_OCEANIA,
   ...RESORTS_OF_THE_WORLD,
   ...VIDEOS_OVER_BROWNRICE,
@@ -96,26 +98,24 @@ const COUNTRIES = {
 
 const START = "road-";
 // Such as "road-british-columbia-", of its address.
-const getStart = (country) => `${START}${country}-`;
+const getStart = (listName) => `${START}${listName}-`;
 
-export const ROAD_COUNTRY_NAMES = LOAD_ORDER;
+export const ROAD_LIST_NAMES = LOAD_ORDER;
 // Who gives the pictures, also before the lists are here.
-export const ROAD_COUNTRIES = LOAD_ORDER.flatMap((country) => {
-  const { source, sources = { source } } = COUNTRIES[country];
+export const ROAD_SOURCES = LOAD_ORDER.flatMap((listName) => {
+  const { source, sources = { source } } = LISTS[listName];
   return Object.values(sources).map((one) => ({ source: one }));
 });
-export const ONLY_VIDEO_COUNTRIES = new Set(
-  ROAD_COUNTRY_NAMES.filter((country) => COUNTRIES[country].hasOnlyVideos),
+export const ONLY_VIDEO_LISTS = new Set(
+  ROAD_LIST_NAMES.filter((listName) => LISTS[listName].hasOnlyVideos),
 );
-export const VIDEO_COUNTRIES = new Set(
-  ROAD_COUNTRY_NAMES.filter(
-    (country) => COUNTRIES[country].hasOnlyVideos || COUNTRIES[country].hasVideos,
-  ),
+export const VIDEO_LISTS = new Set(
+  ROAD_LIST_NAMES.filter((listName) => LISTS[listName].hasOnlyVideos || LISTS[listName].hasVideos),
 );
 
-// The country of the road camera with this address, or null.
-export const findRoadCountry = (address) =>
-  ROAD_COUNTRY_NAMES.find((country) => address.startsWith(getStart(country))) ?? null;
+// The name of the list of the road camera with this address, or null.
+export const findRoadList = (address) =>
+  ROAD_LIST_NAMES.find((listName) => address.startsWith(getStart(listName))) ?? null;
 
 const clamp = (number, least, most) => Math.min(most, Math.max(least, number));
 
@@ -139,31 +139,31 @@ function isNear({ south, north, west, east }, place, mostKm) {
   return 2 * Math.asin(Math.min(1, Math.sqrt(away))) * EARTH_KM < mostKm;
 }
 
-const BOXES = LOAD_ORDER.map((country) => ({ country, boxes: [COUNTRIES[country].box].flat() }));
+const BOXES = LOAD_ORDER.map((listName) => ({ listName, boxes: [LISTS[listName].box].flat() }));
 
-// The countries that may have a road camera so near to a place.
-export const listRoadCountries = (place, mostKm) =>
+// The names of the lists that may have a camera so near to a place.
+export const findRoadListsNear = (place, mostKm) =>
   BOXES.filter(({ boxes }) => boxes.some((box) => isNear(box, place, mostKm))).map(
-    ({ country }) => country,
+    ({ listName }) => listName,
   );
 
 // "0329002_1" of Norway gives "road-norway-0329002-1", "metro/80tv010hd.jpeg" of Iowa "road-iowa-metro-80tv010hd", and
 // "02/T62-9K+020" of Taiwan "road-taiwan-02-t62-9k-020".
-export function toRoadAddress(country, id) {
+export function toRoadAddress(listName, id) {
   const name = id.toLowerCase().replace(/\.jpe?g$/, "");
-  return getStart(country) + name.replace(/[^a-z0-9]/g, "-");
+  return getStart(listName) + name.replace(/[^a-z0-9]/g, "-");
 }
 
 // The parts of a camera that say where its picture and its video are, from its row in the list.
-export const getRoadPictures = (country, [id, , , , , video]) =>
-  COUNTRIES[country].getPictures(id, video);
+export const getRoadPictures = (listName, [id, , , , , video]) =>
+  LISTS[listName].getPictures(id, video);
 
-// The road cameras of one country as plain data.
-export async function loadRoads(country) {
-  const { loadRows, getZone, source, sources, getPictures } = COUNTRIES[country];
+// The cameras of one list as plain data.
+export async function loadRoads(listName) {
+  const { loadRows, getZone, source, sources, getPictures } = LISTS[listName];
   const { default: rows } = await loadRows();
   return rows.map(([id, name, spot, latitude, longitude, video]) => ({
-    id: toRoadAddress(country, id),
+    id: toRoadAddress(listName, id),
     name,
     spot,
     latitude,

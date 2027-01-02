@@ -1,4 +1,4 @@
-// Harbors, beaches, villages, cities and ski centers of Greece, from the weather clubs that hang cameras there. What each part of a source
+// Harbors, beaches, villages, cities and ski centers of Greece, from the weather clubs that hang cameras there. What each part of a list
 // means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getIpcamlivePicture, getOnePicture } from "./pictures.js";

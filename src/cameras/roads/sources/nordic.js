@@ -1,5 +1,5 @@
 // The road cameras of Norway, Sweden, Finland, Iceland and the Faroe Islands.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { FINNISH_ROADS, getFinnishPictures } from "../../finland/pictures.js";
 import { ICELANDIC_ROADS, getIcelandicPictures } from "../../world/sources.js";
 import { getOnePicture, getOnlyVideo, getPictureOfOwner } from "./pictures.js";

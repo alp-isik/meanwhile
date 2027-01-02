@@ -1,5 +1,5 @@
 // Not roads: the ski areas of the United States that show their slopes and summits to everybody, and the mountains around them.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getBrownriceView } from "./brownrice.js";
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getOnePicture, getOnlyVideo } from "./pictures.js";

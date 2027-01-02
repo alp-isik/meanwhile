@@ -1,4 +1,4 @@
-// How the lists come in: a few dots in each frame, one country after the other, and Windy after all of ours. What a visitor sees of it
+// How the lists come in: a few dots in each frame, one list after the other, and Windy after all of ours. What a visitor sees of it
 // is in main.test.js.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createCameraLists } from "../src/cameras/camera-lists.js";
@@ -14,15 +14,15 @@ vi.mock("../src/cameras/cameras.js", async (importOriginal) => {
   return { ...real, loadCameras: async () => real.createCameras([]) };
 });
 vi.mock("../src/cameras/roads/roads.js", () => ({
-  ROAD_COUNTRY_NAMES: ["norway", "iowa"],
-  ONLY_VIDEO_COUNTRIES: new Set(["delaware"]),
-  findRoadCountry: (id) => /^road-(norway|iowa|alaska|delaware|seattle)-/.exec(id)?.[1] ?? null,
-  async loadRoads(country) {
-    parts.asked.push(country);
+  ROAD_LIST_NAMES: ["norway", "iowa"],
+  ONLY_VIDEO_LISTS: new Set(["delaware"]),
+  findRoadList: (id) => /^road-(norway|iowa|alaska|delaware|seattle)-/.exec(id)?.[1] ?? null,
+  async loadRoads(listName) {
+    parts.asked.push(listName);
     if (parts.isCut) {
       throw new Error("no line");
     }
-    return ROADS[country] ?? makeCameras(`road-${country}`, 400);
+    return ROADS[listName] ?? makeCameras(`road-${listName}`, 400);
   },
 }));
 vi.mock("../src/films/more-films.js", async (importOriginal) => ({
@@ -121,7 +121,7 @@ test("the best ones come in one frame for each kind, so none is long", async () 
   expect(parts.bestDots.map(({ frame }) => frame)).toEqual([1, 2, 3, 4]);
 });
 
-test("the videos come before the roads, and each frame gets one part of one country", async () => {
+test("the videos come before the roads, and each frame gets one part of one list", async () => {
   const lists = await start();
   await lists.askRoads(["norway", "iowa"]);
   expect(parts.dots).toEqual([

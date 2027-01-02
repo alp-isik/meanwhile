@@ -1,7 +1,7 @@
 // Someone searched a town or a landmark: the camera that opens for it. First one of the best ones, then a plain live video, a road camera
 // or a webcam of Windy, whose lists may have to load for it.
 import { createCameras } from "../cameras/cameras.js";
-import { listCountriesOfKind } from "../cameras/near-lists.js";
+import { findRoadListsOfKind } from "../cameras/near-lists.js";
 import { getBox } from "../windy/boxes.js";
 
 // A town has a camera of its own when one is so near.
@@ -24,8 +24,8 @@ export function createTownCamera({ lists, windy }) {
   // Loads the lists around a place, and never waits longer than so for them.
   async function askLists(place, kind) {
     const wait = new Promise((resolve) => setTimeout(resolve, LISTS_WAIT_MS));
-    const countries = listCountriesOfKind(kind, place, getReachKm(place));
-    await Promise.race([Promise.all([lists.askMoreFilms(), lists.askRoads(countries)]), wait]);
+    const listNames = findRoadListsOfKind(kind, place, getReachKm(place));
+    await Promise.race([Promise.all([lists.askMoreFilms(), lists.askRoads(listNames)]), wait]);
   }
 
   // Around a town: the nearest plain live video, else the nearest road camera or webcam, or null.

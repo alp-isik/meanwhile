@@ -84,12 +84,12 @@ vi.mock("../src/cameras/cameras.js", async (importOriginal) => {
   };
 });
 vi.mock("../src/cameras/roads/roads.js", () => ({
-  ROAD_COUNTRY_NAMES: ["norway", "iowa"],
-  ONLY_VIDEO_COUNTRIES: new Set(),
-  VIDEO_COUNTRIES: new Set(),
-  findRoadCountry: (id) => /^road-(norway|iowa)-/.exec(id)?.[1] ?? null,
+  ROAD_LIST_NAMES: ["norway", "iowa"],
+  ONLY_VIDEO_LISTS: new Set(),
+  VIDEO_LISTS: new Set(),
+  findRoadList: (id) => /^road-(norway|iowa)-/.exec(id)?.[1] ?? null,
   // As if Hawaii was in Iowa.
-  listRoadCountries: ({ longitude }) => {
+  findRoadListsNear: ({ longitude }) => {
     if (longitude < -80) {
       return ["iowa"];
     }
