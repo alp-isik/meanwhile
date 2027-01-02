@@ -135,6 +135,12 @@ export function createOpening(globe, room, isCalm) {
       goal = 0;
       lastMs = null;
       shift = null;
+      // Nobody saw it yet, and no frame comes for a way back of nothing.
+      if (open === 0) {
+        draw();
+        room.replaceChildren();
+        return;
+      }
       if (!isCalm()) {
         globe.requestDraw();
         return;

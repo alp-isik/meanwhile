@@ -118,6 +118,24 @@ test("the way back ends in the dot, and only then the picture goes", () => {
   expect(frame(1010)).toBe(false);
 });
 
+test.each([false, true])(
+  "a camera that closes before the first frame leaves nothing in the page, with less motion: %s",
+  (isCalmNow) => {
+    opening.open(CAMERA, false);
+    isCalm = isCalmNow;
+    opening.close();
+    expect(room.children).toHaveLength(0);
+    expect(hole.isMoving()).toBe(false);
+    expect(hole.style.transform + room.style.transform + hole.style.opacity).toBe("");
+    expect(frame(0)).toBe(false);
+    addPicture();
+    opening.open(CAMERA, false);
+    rest();
+    expect(opening.isOpen()).toBe(true);
+    expect(room.children).toHaveLength(1);
+  },
+);
+
 test("a new picture that comes in the middle of the way back takes the hole where it is", () => {
   opening.open(CAMERA, false);
   rest();
