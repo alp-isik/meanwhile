@@ -1,5 +1,5 @@
 // The cameras of Poland and the Balkans, and of a few places in Belarus, Romania, Bulgaria and Turkey.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getOnePicture, getOnlyVideo } from "./pictures.js";
 

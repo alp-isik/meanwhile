@@ -1,5 +1,5 @@
 // The road cameras of the middle of the United States, from the Great Plains to the Mississippi.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { AUSTIN, getAustinPictures } from "../../world/sources.js";
 import { getOnePicture, getOnlyVideo } from "./pictures.js";
 

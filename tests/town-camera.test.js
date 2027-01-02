@@ -20,10 +20,10 @@ vi.mock("../src/films/more-films.js", async (importOriginal) => ({
   loadMoreFilms: async () => parts.films,
 }));
 vi.mock("../src/cameras/roads/roads.js", () => ({
-  ROAD_COUNTRY_NAMES: ["maine"],
-  VIDEO_COUNTRIES: new Set(["maine"]),
-  findRoadCountry: () => null,
-  listRoadCountries: () => ["maine"],
+  ROAD_LIST_NAMES: ["maine"],
+  VIDEO_LISTS: new Set(["maine"]),
+  findRoadList: () => null,
+  findRoadListsNear: () => ["maine"],
   async loadRoads() {
     parts.roadLoads += 1;
     return parts.roads;

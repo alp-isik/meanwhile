@@ -1,5 +1,5 @@
 // Mountains, towns and passes in the middle of Europe: South Tyrol, the Bohemian Forest, the Vosges, Szczecin and Zernez. Most are no
-// roads. What each part of a source means stands in ../roads.js.
+// roads. What each part of a list means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getOnePicture } from "./pictures.js";
 

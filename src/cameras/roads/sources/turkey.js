@@ -1,5 +1,5 @@
 // The cameras of the cities of Turkey, from the pages of the cities themselves.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getOnlyVideo } from "./pictures.js";
 

@@ -142,10 +142,10 @@ export async function pickRows(file, found, { inTheApp = [], otherList = [] } = 
   const ofToday = today.map((row) => newest.get(row[0]) ?? row);
   const idsOfToday = new Set(today.map(([id]) => id));
   const others = toPoints(otherList);
-  const country = path.basename(file.pathname ?? file, ".json");
+  const listName = path.basename(file.pathname ?? file, ".json");
   // The numbers, the pictures and the live videos of a camera, and the ones that the app has.
   const listMarks = (row) => {
-    const { fullPicture, video } = getRoadPictures(country, row);
+    const { fullPicture, video } = getRoadPictures(listName, row);
     return [row[0], fullPicture, video].filter(Boolean);
   };
   const taken = new Set([

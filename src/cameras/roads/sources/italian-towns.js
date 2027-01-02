@@ -1,5 +1,5 @@
 // The cameras of small municipalities in the northwest of Italy. Each town gives its own pictures, so each one has its own credit.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getOnePicture } from "./pictures.js";
 
 const CC_BY = "CC BY 4.0";

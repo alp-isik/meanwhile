@@ -1,7 +1,7 @@
 // All cameras and live videos of the app, and how many it has for each part of the filter.
 import { isOfKind } from "../src/cameras/camera-kind.js";
 import { loadCameras } from "../src/cameras/cameras.js";
-import { ROAD_COUNTRY_NAMES, loadRoads } from "../src/cameras/roads/roads.js";
+import { ROAD_LIST_NAMES, loadRoads } from "../src/cameras/roads/roads.js";
 import { FILMS } from "../src/films/films.js";
 import { loadMoreFilms } from "../src/films/more-films.js";
 
@@ -10,7 +10,7 @@ export async function loadAllLists() {
   const [cameras, moreFilms, ...roads] = await Promise.all([
     loadCameras(),
     loadMoreFilms(),
-    ...ROAD_COUNTRY_NAMES.map(loadRoads),
+    ...ROAD_LIST_NAMES.map(loadRoads),
   ]);
   return { pictures: [...cameras.all, ...roads.flat()], films: [...FILMS, ...moreFilms] };
 }

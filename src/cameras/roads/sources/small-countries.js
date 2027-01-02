@@ -1,5 +1,5 @@
 // The cameras of small countries of Europe and their neighbors: from Gibraltar and Montenegro to Lithuania and Estonia.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getIpcamlivePicture, getOnePicture, getOnlyVideo } from "./pictures.js";
 

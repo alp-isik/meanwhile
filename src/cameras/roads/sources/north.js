@@ -1,5 +1,5 @@
 // Not roads: harbors, villages, beaches, squares and ski areas around the Baltic Sea and the North Sea, that a town, a harbor or a company
-// shows to everybody. What each part of a source means stands in ../roads.js.
+// shows to everybody. What each part of a list means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getIpcamlivePicture, getOnePicture } from "./pictures.js";
 

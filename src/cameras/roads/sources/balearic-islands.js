@@ -1,5 +1,5 @@
 // The live videos of Mallorca, Menorca, Ibiza and Formentera. Not roads: peaks, bays, harbors and villages.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getOnlyVideo } from "./pictures.js";
 

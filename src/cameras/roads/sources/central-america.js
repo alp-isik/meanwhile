@@ -1,5 +1,5 @@
 // The road cameras of Puerto Rico, the ports of the Cayman Islands, and the ones that watch the volcanoes of Guatemala and Costa Rica.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getOnePicture } from "./pictures.js";
 
 export const ROADS_OF_CENTRAL_AMERICA = {

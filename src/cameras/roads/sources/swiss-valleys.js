@@ -1,6 +1,6 @@
 // The cameras of the Goms and of Ilanz in Switzerland, and of the road to the Gotthard. Each one of the first two belongs to a hotel, a club
 // or a hospital, so each has its own credit.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getOnePicture } from "./pictures.js";
 
 const GOMS = "https://www.goms.ch/webcams";

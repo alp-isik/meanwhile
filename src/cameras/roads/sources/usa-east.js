@@ -1,5 +1,5 @@
 // The road cameras of the east of the United States.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { get511Picture, getOnePicture, getOnlyVideo } from "./pictures.js";
 
 function getVirginiaVideo(video) {

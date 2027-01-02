@@ -1,6 +1,6 @@
 // The cameras of the United States that show no road: rivers, parks, mountains, the prairie, and the buoys far out at sea. They fill the
 // globe the same way.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { getRiverPictures } from "../../america/pictures.js";
 import { RIVERS, getVolcanoPictures } from "../../world/sources.js";
 import { getOnePicture } from "./pictures.js";

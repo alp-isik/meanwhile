@@ -1,5 +1,5 @@
 // The road cameras of Canada: its provinces and territories from west to east, and the cities behind their province.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { DRIVE_BC, getDriveBcPictures } from "../../world/sources.js";
 import { getOnePicture } from "./pictures.js";
 

@@ -1,5 +1,5 @@
 // The road cameras of Europe, without the north (nordic.js) and the south (south-europe.js).
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { GERMAN_WEATHER, getGermanWeatherPictures } from "../../world/sources.js";
 import { getOnePicture } from "./pictures.js";
 

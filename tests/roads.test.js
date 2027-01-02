@@ -2,11 +2,11 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { createCameras, loadCameras } from "../src/cameras/cameras.js";
 import {
-  ROAD_COUNTRIES,
-  ROAD_COUNTRY_NAMES,
-  findRoadCountry,
+  ROAD_SOURCES,
+  ROAD_LIST_NAMES,
+  findRoadList,
   getRoadPictures,
-  listRoadCountries,
+  findRoadListsNear,
   loadRoads,
 } from "../src/cameras/roads/roads.js";
 import { getFullPicture } from "../src/data/camera-pictures.js";
@@ -15,7 +15,7 @@ import { isBlack, isWhiteCard } from "../src/data/empty-picture.js";
 import { listSources } from "../src/screen/about/sources.js";
 
 const OSLO = { latitude: 59.913, longitude: 10.746 };
-const lists = await Promise.all(ROAD_COUNTRY_NAMES.map(loadRoads));
+const lists = await Promise.all(ROAD_LIST_NAMES.map(loadRoads));
 const roads = lists.flat();
 const findRoad = (address) => roads.find(({ id }) => id === address);
 
@@ -23,7 +23,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("each road camera has an address of its own, a place, a real time zone and a secure picture or video", async () => {
   const { all } = await loadCameras();
-  expect(all.some(({ id }) => findRoadCountry(id) !== null)).toBe(false);
+  expect(all.some(({ id }) => findRoadList(id) !== null)).toBe(false);
   expect(new Set(roads.map(({ id }) => id)).size).toBe(roads.length);
   const isRight = ({ id, name, spot, fullPicture, video }) =>
     /^[a-z0-9-]+$/.test(id) &&
@@ -42,7 +42,7 @@ test("each source in sources/ has its place in the load order", () => {
   const names = Object.entries(files)
     .filter(([path]) => !path.endsWith("/pictures.js"))
     .flatMap(([, file]) => Object.values(file).flatMap(Object.keys));
-  expect(ROAD_COUNTRY_NAMES.toSorted()).toEqual(names.sort());
+  expect(ROAD_LIST_NAMES.toSorted()).toEqual(names.sort());
 });
 
 test("the address of a road camera is made from the number of its source, so it stays", () => {
@@ -69,24 +69,24 @@ test("the pictures of Finland and Iceland stand at the address of their source",
 });
 
 // One expect for each list: one for each camera is slow.
-test("each road camera leads back to its country", () => {
-  ROAD_COUNTRY_NAMES.forEach((country, i) =>
-    expect(lists[i].filter(({ id }) => findRoadCountry(id) !== country)).toEqual([]),
+test("each road camera leads back to its list", () => {
+  ROAD_LIST_NAMES.forEach((listName, i) =>
+    expect(lists[i].filter(({ id }) => findRoadList(id) !== listName)).toEqual([]),
   );
-  expect(findRoadCountry("road-nowhere-1")).toBeNull();
-  expect(findRoadCountry("teide")).toBeNull();
+  expect(findRoadList("road-nowhere-1")).toBeNull();
+  expect(findRoadList("teide")).toBeNull();
 });
 
-test("the search and the view find the country of each road camera at its place", () => {
-  ROAD_COUNTRY_NAMES.forEach((country, i) =>
-    expect(lists[i].filter((camera) => !listRoadCountries(camera, 1).includes(country))).toEqual(
+test("the search and the view find the list of each road camera at its place", () => {
+  ROAD_LIST_NAMES.forEach((listName, i) =>
+    expect(lists[i].filter((camera) => !findRoadListsNear(camera, 1).includes(listName))).toEqual(
       [],
     ),
   );
 });
 
-test("only the country of a place is near it", () => {
-  const near = (latitude, longitude, km = 25) => listRoadCountries({ latitude, longitude }, km);
+test("only the lists around a place are near it", () => {
+  const near = (latitude, longitude, km = 25) => findRoadListsNear({ latitude, longitude }, km);
   expect(near(OSLO.latitude, OSLO.longitude)).toEqual(["norway", "open-views"]);
   expect(near(49.28, -123.12)).toEqual([
     "british-columbia",
@@ -932,13 +932,13 @@ test("each road camera of Mississippi has a live video, and a picture of its ser
       "https://streaminghat2.mdottraffic.com/thumbnail?application=rtplive&streamname=031701.stream&size=1280x720&format=jpg&fitmode=fitheight",
     video: "https://streaminghat2.mdottraffic.com/rtplive/031701.stream/playlist.m3u8",
   });
-  const list = lists[ROAD_COUNTRY_NAMES.indexOf("mississippi")];
+  const list = lists[ROAD_LIST_NAMES.indexOf("mississippi")];
   expect(list.every(({ video }) => video.endsWith(".stream/playlist.m3u8"))).toBe(true);
 });
 
 test("the pictures of Vigo and Catalonia show whole, because their licenses forbid a change", async () => {
-  for (const country of ["vigo", "catalonia"]) {
-    expect((await loadRoads(country)).every(({ isWhole }) => isWhole)).toBe(true);
+  for (const listName of ["vigo", "catalonia"]) {
+    expect((await loadRoads(listName)).every(({ isWhole }) => isWhole)).toBe(true);
   }
 });
 
@@ -962,7 +962,7 @@ test("the pictures of Spain, Málaga, New South Wales, Calgary, Surrey, Vigo and
 });
 
 test("a road camera of California has its picture, and a live video when its source has one", () => {
-  const list = lists[ROAD_COUNTRY_NAMES.indexOf("california")];
+  const list = lists[ROAD_LIST_NAMES.indexOf("california")];
   const withVideo = list.filter(({ video }) => video !== undefined);
   expect(withVideo.length).toBeGreaterThan(500);
   expect(withVideo.length).toBeLessThan(list.length);
@@ -1002,7 +1002,7 @@ test("a road camera of a source with pictures and live videos has both, at their
 });
 
 test("a road camera of Taiwan is asked at most once in a minute, as its source wants", () => {
-  const list = lists[ROAD_COUNTRY_NAMES.indexOf("taiwan")];
+  const list = lists[ROAD_LIST_NAMES.indexOf("taiwan")];
   for (const { id, fullPicture, everyMinutes } of list) {
     expect(id).toMatch(/^road-taiwan-0\d-[tc]\d/);
     expect(fullPicture).toMatch(/^https:\/\/cctv-ss0\d\.thb\.gov\.tw\/[TC]\d[^/]+\/snapshot$/);
@@ -1011,7 +1011,7 @@ test("a road camera of Taiwan is asked at most once in a minute, as its source w
 });
 
 test("the rivers of the United States each have the time of their own place", () => {
-  const list = lists[ROAD_COUNTRY_NAMES.indexOf("american-rivers")];
+  const list = lists[ROAD_LIST_NAMES.indexOf("american-rivers")];
   const zones = Object.groupBy(list, ({ zone }) => zone);
   expect(Object.keys(zones).toSorted()).toEqual([
     "America/Anchorage",
@@ -1039,7 +1039,7 @@ test("a buoy shows one of the six views of its picture, without the bar below, a
     fullPicture: "https://www.ndbc.noaa.gov/buoycam.php?station=41040",
     isImageOnly: true,
   });
-  const views = lists[ROAD_COUNTRY_NAMES.indexOf("buoys")].map(({ crop }) => crop);
+  const views = lists[ROAD_LIST_NAMES.indexOf("buoys")].map(({ crop }) => crop);
   for (const { left, right, bottom } of views) {
     expect(left).toBeGreaterThanOrEqual(0);
     expect(right).toBeGreaterThanOrEqual(0);
@@ -1058,7 +1058,7 @@ test("the wildfire cameras of California show whole, because their license forbi
     isWhole: true,
     source: { name: "ALERTCalifornia | UC San Diego", shortName: "ALERTCalifornia" },
   });
-  const list = lists[ROAD_COUNTRY_NAMES.indexOf("alert-california")];
+  const list = lists[ROAD_LIST_NAMES.indexOf("alert-california")];
   expect(list.every(({ isWhole }) => isWhole)).toBe(true);
 });
 
@@ -1073,7 +1073,7 @@ test("a camera of Japan keeps its address, and stands at the picture of its offi
 });
 
 test("a source with a long name has a short one that shows whole in the bar", () => {
-  const short = ROAD_COUNTRIES.map(({ source }) => source.shortName).filter(Boolean);
+  const short = ROAD_SOURCES.map(({ source }) => source.shortName).filter(Boolean);
   expect(short).toContain("Arizona DOT");
   expect(short.filter((name) => name.length > 22)).toEqual([]);
 });
@@ -1095,7 +1095,7 @@ test("the weather stations of Montana and the national parks stand at the addres
 });
 
 test("Oregon has the time of the Pacific, and its southeast corner the time of Idaho", () => {
-  const list = lists[ROAD_COUNTRY_NAMES.indexOf("oregon")];
+  const list = lists[ROAD_LIST_NAMES.indexOf("oregon")];
   const zoneOf = (words) => list.find(({ spot }) => spot.includes(words)).zone;
   expect(zoneOf("Jordan Valley")).toBe("America/Boise");
   expect(zoneOf("Snake River")).toBe("America/Boise");
@@ -1108,7 +1108,7 @@ test("Oregon has the time of the Pacific, and its southeast corner the time of I
 });
 
 test("the far west of Ontario has the time of Manitoba", () => {
-  const list = lists[ROAD_COUNTRY_NAMES.indexOf("ontario")];
+  const list = lists[ROAD_LIST_NAMES.indexOf("ontario")];
   const zoneOf = (town) => list.find(({ name }) => name === town).zone;
   expect(zoneOf("Red Lake")).toBe("America/Winnipeg");
   expect(zoneOf("Atikokan")).toBe("America/Atikokan");
@@ -1117,7 +1117,7 @@ test("the far west of Ontario has the time of Manitoba", () => {
 });
 
 test("Labrador has the time of the Atlantic, and the island and the south coast have their own", () => {
-  const list = lists[ROAD_COUNTRY_NAMES.indexOf("newfoundland")];
+  const list = lists[ROAD_LIST_NAMES.indexOf("newfoundland")];
   const getZone = (name) => list.find((camera) => camera.name === name).zone;
   for (const name of ["Happy Valley-Goose Bay", "Wabush", "Churchill Falls"]) {
     expect(getZone(name)).toBe("America/Goose_Bay");
@@ -1128,7 +1128,7 @@ test("Labrador has the time of the Atlantic, and the island and the south coast 
 });
 
 test("the mountains in the southeast of British Columbia have the time of Alberta", () => {
-  const list = lists[ROAD_COUNTRY_NAMES.indexOf("british-columbia")];
+  const list = lists[ROAD_LIST_NAMES.indexOf("british-columbia")];
   const getZones = (name) => [
     ...new Set(list.filter((camera) => camera.name === name).map(({ zone }) => zone)),
   ];
@@ -1214,7 +1214,7 @@ test("the harbors of Alta and Båtsfjord take their pictures a minute or two aft
 });
 
 test("the source of the road cameras stands in the list of the sources, once", () => {
-  const names = listSources([...roads, ...ROAD_COUNTRIES]).map(({ name }) => name);
+  const names = listSources([...roads, ...ROAD_SOURCES]).map(({ name }) => name);
   expect(names).toContain("The Norwegian Public Roads Administration");
   expect(names).toContain("Fintraffic / digitraffic.fi");
   expect(names).toContain("Icelandic Road and Coastal Administration (IRCA), road cameras");
@@ -1339,7 +1339,7 @@ test("the pictures of England, Wallonia and Valencia stand at the address of the
 });
 
 test("a camera over Brownrice has its video next to its picture, and one with a video that must not show has only its picture", () => {
-  const getPictures = (country, id) => getRoadPictures(country, [id]);
+  const getPictures = (listName, id) => getRoadPictures(listName, [id]);
   expect(getPictures("ski-areas", "okemo/okemosummit")).toMatchObject({
     fullPicture: "https://player.brownrice.com/snapshot/okemosummit",
     video: "https://streamer3.brownrice.com/okemosummit/okemosummit.stream/main_playlist.m3u8",
@@ -1351,13 +1351,13 @@ test("a camera over Brownrice has its video next to its picture, and one with a 
   expect(
     getPictures("towns-of-north-america", "player.brownrice.com/snapshot/rugbycam1").video,
   ).toMatch(/\/rugbycam1\.stream\/main_playlist\.m3u8$/);
-  for (const [country, id] of [
+  for (const [listName, id] of [
     ["ski-areas", "angel-fire/afrakesrider"],
     ["ski-areas", "jackson-hole/codybowl"],
     ["ski-areas", "taos/tsvlonestar"],
     ["open-views", "player.brownrice.com/snapshot/bcmccoy"],
   ]) {
-    expect(getPictures(country, id), id).not.toHaveProperty("video");
+    expect(getPictures(listName, id), id).not.toHaveProperty("video");
   }
 });
 

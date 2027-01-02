@@ -1,4 +1,4 @@
-// The road cameras of Bavaria, Austria and Hungary. What each part of a source means stands in ../roads.js.
+// The road cameras of Bavaria, Austria and Hungary. What each part of a list means stands in ../roads.js.
 import { getOnePicture } from "./pictures.js";
 
 // The road office of Bavaria shows its own cameras, and those of the motorways and of Tyrol, all from one server.

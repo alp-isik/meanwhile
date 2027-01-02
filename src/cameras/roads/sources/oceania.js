@@ -1,5 +1,5 @@
 // The road cameras and the airfields of Australia and New Zealand.
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { makeOwner, makeOwnerList } from "./owners.js";
 import { getOnePicture, getOnlyVideo } from "./pictures.js";
 

@@ -1,6 +1,6 @@
 // The wide views of mountains, lakes, ski areas and towns, from the companies that turn a camera around for them. No roads. A picture
 // shows a half or a whole circle, and a visitor looks around in it (../../look-around.js).
-// What each part of a source means stands in ../roads.js.
+// What each part of a list means stands in ../roads.js.
 import { MINUTES_LATE_AT_SKAPING } from "../skaping-minutes.js";
 import { getOnePicture } from "./pictures.js";
 

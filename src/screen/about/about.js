@@ -4,7 +4,7 @@ import { FILMS } from "../../films/films.js";
 import { getSunPlace } from "../sun-line.js";
 import "./about.css";
 import page from "./about.html?raw";
-import { ROAD_COUNTRIES } from "../../cameras/roads/roads.js";
+import { ROAD_SOURCES } from "../../cameras/roads/roads.js";
 import { listSources } from "./sources.js";
 import { addTabs } from "./tabs.js";
 import { WINDY_SERVICE } from "../../windy/windy.js";
@@ -64,7 +64,7 @@ export function createAbout({ getCameras, getCounts, lookAt, setCover, windowSte
         ? `Each one is a camera. ${PRESS} ${OPENED}`
         : `${format(counts.pictures)} cameras with fresh photos, and ${format(counts.films)} live videos. ${PRESS} The small dots are roads and plain live videos, and more of them show when you zoom in. ${OPENED}`;
     get("about-sources").replaceChildren(
-      ...listSources([...cameras, ...ROAD_COUNTRIES]).map(makeSource),
+      ...listSources([...cameras, ...ROAD_SOURCES]).map(makeSource),
     );
   }
 
