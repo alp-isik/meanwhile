@@ -784,3 +784,83 @@ test("a webcam opens in the player of Windy, and has no age", async () => {
   expect(films.show.mock.lastCall[1]).toBe("https://webcams.example/player");
   expect(words.showPictureTime).not.toHaveBeenCalled();
 });
+
+describe("who goes on before an answer comes", () => {
+  const STILL = { address: "a.jpg", takenAtMs: 0, loadedAtMs: 0 };
+  const PHOTO = { ...CAMERA, id: "ekenas" };
+  const WITH_FLIGHT = { headMs: 500, flightMs: 500 };
+  const KINDS = [
+    ["a live video of YouTube", { ...CAMERA, youtube: "x" }],
+    ["a player of its source", { ...CAMERA, ownPlayer: "https://player.example/?cam=1" }],
+    ["a webcam of Windy", { ...CAMERA, windy: 7 }],
+    ["an open video", { ...CAMERA, video: "https://a.example/list.m3u8" }],
+    ["a photo", CAMERA],
+  ];
+  const getNumberOfPictures = () => elements["camera-room"].append.mock.calls.length;
+  // The open answers of the camera: each one comes, or fails, when a test says so.
+  let answers;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("Image", ReadyImage);
+    streams.canPlayStreams.mockReturnValue(true);
+    answers = [];
+    const ask = (value) =>
+      new Promise((resolve, reject) =>
+        answers.push({ come: () => resolve(value), fail: () => reject(new Error("down")) }),
+      );
+    askWebcam.mockImplementation(() => ask({ player: "https://webcams.example/player" }));
+    pictures.getFullPicture.mockImplementation(() => ask(STILL));
+    const element = { videoWidth: 896, videoHeight: 504, classList: { toggle() {} } };
+    video.createOpenVideo.mockImplementation(() => ({ element, started: ask(), stop: vi.fn() }));
+  });
+
+  describe.each(KINDS)("from %s", (_, camera) => {
+    test.each(["come", "fail"])("to the globe sees nothing of it: its answers %s", async (end) => {
+      cameraView.open(camera, WITH_FLIGHT);
+      await vi.advanceTimersByTimeAsync(100);
+      cameraView.close(LAND);
+      words.showNote.mockClear();
+      answers.forEach((answer) => answer[end]());
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(films.show).not.toHaveBeenCalled();
+      expect(getNumberOfPictures()).toBe(0);
+      expect(words.showNote).not.toHaveBeenCalled();
+      expect(elements.globe.inert).toBe(false);
+      expect(isOnItsWay()).toBe(false);
+    });
+
+    test.each(["come", "fail"])("to a photo sees only that: the old answers %s", async (end) => {
+      cameraView.open(camera, WITH_FLIGHT);
+      await vi.advanceTimersByTimeAsync(100);
+      const old = [...answers];
+      pictures.getFullPicture.mockResolvedValue(STILL);
+      cameraView.open(PHOTO, AT_ONCE);
+      old.forEach((answer) => answer[end]());
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(films.show).not.toHaveBeenCalled();
+      expect(getNumberOfPictures()).toBe(1);
+      expect(words.showNote).toHaveBeenLastCalledWith("");
+      expect(elements.camera.dataset.shows).toBe("full");
+      expect(isOnItsWay()).toBe(false);
+    });
+  });
+});
+
+test.each([
+  ["is gone", async () => null, ["This webcam is gone from Windy."]],
+  [
+    "gets no answer",
+    async () => {
+      throw new Error("down");
+    },
+    ["Windy does not answer right now. Try again in a minute.", "No answer now"],
+  ],
+])("a webcam of Windy that %s says so, and the globe is free", async (_, answer, said) => {
+  askWebcam.mockImplementation(answer);
+  cameraView.open({ ...CAMERA, windy: 7 }, AT_ONCE);
+  await vi.waitFor(() => expect(words.showNote.mock.lastCall.slice(0, said.length)).toEqual(said));
+  expect(films.show).not.toHaveBeenCalled();
+  expect(elements.globe.inert).toBe(false);
+  await vi.waitFor(() => expect(cameraView.isWaiting()).toBe(false));
+});

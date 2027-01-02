@@ -401,27 +401,34 @@ export function createCameraView(globe, isCalm, films, askWebcam, onLook) {
     const distance = Math.min(DISTANCE, 1 + (globeDistance - 1) * NEARER);
     globe.flyTo({ ...camera, distance }, isCalm() ? 0 : flightMs);
 
-    if (isInPlace && hasPlayer(camera)) {
+    if (hasPlayer(camera)) {
+      await openPlayer(isWanted, flightMs);
+    } else {
+      await openPicture(isWanted, Math.max(headMs, leaveMs));
+    }
+  }
+
+  // YouTube, a webcam of Windy, or the player of a source. It plays on the screen of films, so no picture loads here.
+  async function openPlayer(isWanted, flightMs) {
+    if (isInPlace) {
       fadeOld();
     }
-    if (hasPlayer(camera)) {
-      const isLate = () => isWanted() && isWaiting() && !films.isInAd();
-      sayWhenLate(isLate, LATE_PLAYER_MS, nameFilm(camera));
-    }
-    if (isFilm(camera) || hasOwnPlayer(camera)) {
-      await waitForHead(flightMs);
-      if (isWanted()) {
-        films.show(camera);
-        isOnItsWay = false;
-      }
-      return;
-    }
-
+    const isLate = () => isWanted() && isWaiting() && !films.isInAd();
+    sayWhenLate(isLate, LATE_PLAYER_MS, nameFilm(camera));
     if (isWindy(camera)) {
       await openWebcam(isWanted, flightMs);
       return;
     }
+    await waitForHead(flightMs);
+    if (isWanted()) {
+      films.show(camera);
+      isOnItsWay = false;
+    }
+  }
 
+  // Asks for the soft first look, and for what takes its place: [small, full]. Until a video plays, the picture of its camera is the
+  // soft look.
+  function askPictures() {
     if (mayPlayVideo()) {
       player = startVideo();
     }
@@ -429,12 +436,15 @@ export function createCameraView(globe, isCalm, films, askWebcam, onLook) {
     if (waitsForVideo() || (hasOnlyVideo(camera) && !isCalm())) {
       showKindOf(camera, true);
     }
-    // Until the video plays, the picture of the camera is the soft first look.
-    const [small, full] =
-      player === null
-        ? [getSmallPicture(camera), getPictureOf(camera)]
-        : [getFullPicture(camera), getSharp(player, camera)];
-    const head = waitForHead(Math.max(headMs, leaveMs));
+    return player === null
+      ? [getSmallPicture(camera), getPictureOf(camera)]
+      : [getFullPicture(camera), getSharp(player, camera)];
+  }
+
+  // A photo or an open stream, in the room of this view. headMs: the globe has so long before a picture covers it.
+  async function openPicture(isWanted, headMs) {
+    const [small, full] = askPictures();
+    const head = waitForHead(headMs);
     let isFullAnswered = false;
     let hasNews = false;
     const isNothingHere = () => isWanted() && !isFullAnswered && layer.dataset.shows === undefined;
