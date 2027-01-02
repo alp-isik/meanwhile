@@ -221,7 +221,7 @@
       "wait body.is-in-camera #share",
       "eval Object.defineProperty(navigator, \"share\", { value: undefined }); Object.defineProperty(navigator, \"clipboard\", { value: { writeText: async () => {} } })",
       "click #share",
-      "wait #share-message:not(:empty)"
+      "wait #share.is-done"
     ]
   },
   {

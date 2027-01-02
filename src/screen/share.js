@@ -4,7 +4,6 @@ const TELL_MS = 2500;
 const COPIED = "Link copied";
 
 const button = document.getElementById("share");
-const message = document.getElementById("share-message");
 const byHand = document.getElementById("share-by-hand");
 const line = document.getElementById("share-link");
 const touch = matchMedia("(pointer: coarse)");
@@ -22,21 +21,21 @@ async function tryToCopy(text) {
   }
 }
 
-// getCamera: gives the camera on the screen, or null.
-export function createShare(getCamera) {
-  let telling;
+// getCamera: gives the camera on the screen, or null. moment: from createMoment(), says that the link is copied.
+export function createShare(getCamera, moment) {
+  let timer;
 
   function clear() {
-    clearTimeout(telling);
-    message.textContent = "";
+    clearTimeout(timer);
+    moment.forget(COPIED);
     button.classList.remove("is-done");
     byHand.hidden = true;
   }
 
   function sayCopied() {
-    message.textContent = COPIED;
+    moment.tell(COPIED, { ms: TELL_MS });
     button.classList.add("is-done");
-    telling = setTimeout(clear, TELL_MS);
+    timer = setTimeout(clear, TELL_MS);
   }
 
   function showLine(link) {

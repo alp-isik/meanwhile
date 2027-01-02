@@ -305,7 +305,7 @@ const STATES = [
     hash: "rovaniemi-napapiiri",
     until: shows("full"),
     act: shareWith("async () => {}"),
-    then: `document.getElementById("share-message").textContent !== ""`,
+    then: `document.getElementById("moment").textContent === "Link copied"`,
   },
   {
     name: "link to copy by hand",

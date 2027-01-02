@@ -8,20 +8,7 @@
   display: inline;
 }
 
-/* For a moment, or until the link is copied by hand: it lies over the facts, as the words of each other press (#moment). */
-#share-message {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 1;
-  background: var(--space);
-  color: var(--text);
-  line-height: 1.25rem;
-
-  &:empty {
-    display: none;
-  }
-}
-
+/* Until the link is copied by hand, it lies over the facts, as the words of each press do for a moment (#moment). */
 #share-by-hand {
   position: absolute;
   inset: auto 0 0;
