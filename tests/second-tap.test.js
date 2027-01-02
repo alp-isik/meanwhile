@@ -75,6 +75,14 @@ test("a quick tap beside the button counts, and one after a tap on no button", (
   expect(done).toEqual(["close", "beside", "globe", "picture"]);
 });
 
+test("who opens a small picture and goes back at once can press the dot that lies where it was", () => {
+  const back = { left: 10, right: 54, top: 700, bottom: 744 };
+  tap(makePart("small picture"), 1000);
+  tap(makePart("back", { place: back }), 1150, { x: 30, y: 720 });
+  tap(makePart("globe", { isButton: false }), 1300);
+  expect(done).toEqual(["small picture", "back", "globe"]);
+});
+
 test("taps that go on for two seconds count again", () => {
   tap(makePart("close"), 1000);
   const under = makePart("under");

@@ -175,9 +175,9 @@ function readView() {
   };
 }
 
-// The middle of the small picture in the window.
-function getSmallMiddle() {
-  const { left, right, top, bottom } = document.getElementById("peek").getBoundingClientRect();
+// The middle of this part of the page in the window.
+function getMiddleOf(id) {
+  const { left, right, top, bottom } = document.getElementById(id).getBoundingClientRect();
   return { x: (left + right) / 2, y: (top + bottom) / 2 };
 }
 
@@ -234,7 +234,7 @@ async function openApp(job) {
       return now.smallId !== null || now.id !== null ? now : null;
     }, OPEN_MS);
     if (view !== null && view.id === null) {
-      await click(await call(getSmallMiddle));
+      await click(await call(getMiddleOf, "peek"));
     }
     return view?.smallId ?? null;
   }
@@ -253,8 +253,15 @@ async function openApp(job) {
     results.push({ kind, wanted, answer, ms: Date.now() - startMs, ...view, smallId });
   }
 
+  // With the mouse, as a person does. After a press that only a script made, the next dot would count as the second tap of a double tap on
+  // the small picture that stood there (second-tap.js).
+  const pressBack = async () => click(await call(getMiddleOf, "back"));
+
   async function goBack() {
-    await page.run(`app.peek.close(); document.getElementById("back").click()`);
+    await page.run("app.peek.close()");
+    if (await page.run("app.cameraView.getCamera() !== null")) {
+      await pressBack();
+    }
     await until(() => page.run("app.cameraView.getCamera() === null"), 3000);
   }
 
@@ -291,7 +298,7 @@ async function openApp(job) {
         await click(first);
         await pressSmall();
         await sleep(900);
-        await page.run(`document.getElementById("back").click()`);
+        await pressBack();
         await sleep(ms);
         const next = isSame
           ? { id: first.id, ...(await call(getPointOf, first.id)) }
