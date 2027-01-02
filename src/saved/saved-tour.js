@@ -10,10 +10,10 @@ export function createSavedTour({ savedList, getCamera, tour, show }) {
 
   function goToNext() {
     const camera = savedList.getNext(getCamera());
-    // The visitor may have taken the others out by now.
+    // The visitor may have taken cameras out by now. At the only one that is left the tour stays.
     if (camera !== null) {
       goTo(camera);
-    } else if (getCamera() === null) {
+    } else if (savedList.getCameras().length === 0) {
       tour.stop();
     }
   }
