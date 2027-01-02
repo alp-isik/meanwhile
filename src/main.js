@@ -263,7 +263,7 @@ const updateBack = createBackButton(globe, {
   isAtPlace: () => searchedPlace.getAddress() !== null,
 });
 const star = createStar(savedList, cameraView.getCamera, moment);
-const share = createShare(cameraView.getCamera);
+const share = createShare(cameraView.getCamera, moment);
 const screenLight = createScreenLight();
 const tour = createTour(document.getElementById("tour"), {
   moment,

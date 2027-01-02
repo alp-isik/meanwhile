@@ -1,5 +1,6 @@
 // The share button of an open camera: the share window of a phone, the copied link of a computer, and the link to copy by hand.
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { createMoment } from "../src/screen/moment.js";
 
 const HARBOR = { id: "live-oslo-harbor", name: "Oslo" };
 const FJORD = { id: "live-geiranger", name: "Geiranger" };
@@ -9,6 +10,7 @@ let elements;
 let page;
 let camera;
 let share;
+let moment;
 
 function makeElement(id) {
   const classes = new Set();
@@ -29,7 +31,7 @@ function makeElement(id) {
   return element;
 }
 
-const get = (id) => elements[id];
+const get = (id) => page.getElementById(id);
 
 async function press() {
   get("share").dispatchEvent(new Event("click"));
@@ -44,7 +46,8 @@ async function start({ isTouch = false, share: openWindow, writeText }) {
     clipboard: writeText && { writeText },
   });
   const { createShare } = await import("../src/screen/share.js");
-  share = createShare(() => camera);
+  moment = createMoment(get("moment"));
+  share = createShare(() => camera, moment);
 }
 
 beforeEach(() => {
@@ -83,7 +86,7 @@ test("a phone opens its share window with the place and the link, and the bar sa
     url: LINK,
   });
   expect(writeText).not.toHaveBeenCalled();
-  expect(get("share-message").textContent).toBe("");
+  expect(get("moment").textContent).toBe("");
 });
 
 test("who closes the share window sees no error, and nothing is copied", async () => {
@@ -94,7 +97,7 @@ test("who closes the share window sees no error, and nothing is copied", async (
   await start({ isTouch: true, share: cancel, writeText });
   await press();
   expect(writeText).not.toHaveBeenCalled();
-  expect(get("share-message").textContent).toBe("");
+  expect(get("moment").textContent).toBe("");
   expect(get("share-by-hand").hidden).toBe(true);
 });
 
@@ -112,7 +115,7 @@ test("a second quick tap, while the share window comes, copies nothing", async (
   await press();
   await press();
   expect(writeText).not.toHaveBeenCalled();
-  expect(get("share-message").textContent).toBe("");
+  expect(get("moment").textContent).toBe("");
   expect(get("share-by-hand").hidden).toBe(true);
 });
 
@@ -124,7 +127,7 @@ test("a phone whose share window does not open copies the link", async () => {
   await start({ isTouch: true, share: fail, writeText });
   await press();
   expect(writeText).toHaveBeenCalledExactlyOnceWith(LINK);
-  expect(get("share-message").textContent).toBe("Link copied");
+  expect(get("moment").textContent).toBe("Link copied");
 });
 
 test("a computer copies the link, also when it has a share window, and says so for a moment", async () => {
@@ -134,11 +137,32 @@ test("a computer copies the link, also when it has a share window, and says so f
   await press();
   expect(openWindow).not.toHaveBeenCalled();
   expect(writeText).toHaveBeenCalledExactlyOnceWith(LINK);
-  expect(get("share-message").textContent).toBe("Link copied");
+  expect(get("moment").textContent).toBe("Link copied");
   expect(get("share").classList.contains("is-done")).toBe(true);
   await vi.advanceTimersByTimeAsync(5000);
-  expect(get("share-message").textContent).toBe("");
+  expect(get("moment").textContent).toBe("");
   expect(get("share").classList.contains("is-done")).toBe(false);
+});
+
+test("what another press says takes the place of the words, and the check mark goes in its own time", async () => {
+  await start({ writeText: async () => {} });
+  await press();
+  expect(get("moment").textContent).toBe("Link copied");
+  await vi.advanceTimersByTimeAsync(1000);
+  moment.tell("Not saved any more");
+  expect(get("moment").textContent).toBe("Not saved any more");
+  expect(get("share").classList.contains("is-done")).toBe(true);
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(get("share").classList.contains("is-done")).toBe(false);
+  expect(get("moment").textContent).toBe("Not saved any more");
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(get("moment").textContent).toBe("");
+});
+
+test("a screen reader hears that the link is copied", async () => {
+  await start({ writeText: async () => {} });
+  await press();
+  expect(get("moment").ariaHidden).toBe("false");
 });
 
 test.each([
@@ -147,7 +171,7 @@ test.each([
 ])("the link shows, ready to copy by hand, when %s", async (_, writeText) => {
   await start({ writeText });
   await press();
-  expect(get("share-message").textContent).toBe("");
+  expect(get("moment").textContent).toBe("");
   expect(get("share-by-hand").hidden).toBe(false);
   expect(get("share-link").value).toBe(LINK);
   expect(get("share-link").isSelected).toBe(true);
@@ -183,5 +207,5 @@ test("a copy that ends at the next camera says nothing there", async () => {
   share.clear();
   finish();
   await vi.advanceTimersByTimeAsync(0);
-  expect(get("share-message").textContent).toBe("");
+  expect(get("moment").textContent).toBe("");
 });

@@ -49,6 +49,26 @@ For another moment or place, add this to the address:
 
 ## Find your way in the project
 
+[main.js](src/main.js) puts the parts together. From what you see to its file:
+
+| What you see                                                  | Where it is made                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Earth, its clouds and its night side with the city lights | [earth-shader.js](src/globe/earth/earth-shader.js), with the place of the sun from [sun.js](src/globe/sky/sun.js)                                                                                                                                    |
+| The dots, and the small picture that comes out of one         | [camera-dots.js](src/globe/dots/camera-dots.js) and [peek.js](src/screen/peek.js)                                                                                                                                                                    |
+| The streets, close to the ground                              | [street.js](src/street/street.js)                                                                                                                                                                                                                    |
+| A photo that fills the window                                 | [camera-view.js](src/cameras/camera-view.js), with the pictures from [camera-pictures.js](src/data/camera-pictures.js)                                                                                                                               |
+| A live video or a webcam                                      | [film-screen.js](src/films/film-screen.js) chooses the player: [films/player.js](src/films/player.js) for YouTube, [windy/player.js](src/windy/player.js) for Windy. A video without a player of its own: [open-video.js](src/cameras/open-video.js) |
+| The name, the time and the weather in the bar                 | [words.js](src/screen/words.js), and for a moment what a press did: [moment.js](src/screen/moment.js)                                                                                                                                                |
+| Random                                                        | `goToRandom` in [main.js](src/main.js). [round.js](src/cameras/round.js) says which camera comes next, and [next-camera.js](src/cameras/next-camera.js) loads it before                                                                              |
+| Tour, "Follow the sunrise" and "Play these"                   | [tour.js](src/screen/tour.js) counts the time. The cameras come from the round of Random, [sunrise-round.js](src/cameras/sunrise-round.js) and [saved-tour.js](src/saved/saved-tour.js)                                                              |
+| The two arrows                                                | [walk-buttons.js](src/screen/walk-buttons.js), with the way from [walk.js](src/cameras/walk.js)                                                                                                                                                      |
+| The search                                                    | [search-box.js](src/search/search-box.js), with the best lines from [match.js](src/search/match.js)                                                                                                                                                  |
+| The star and the saved list                                   | [star.js](src/saved/star.js), [saved-list.js](src/saved/saved-list.js) and [saved-panel.js](src/saved/saved-panel.js)                                                                                                                                |
+| The share button                                              | [share.js](src/screen/share.js)                                                                                                                                                                                                                      |
+| The filter at the top right                                   | [kind-switch.js](src/screen/kind-switch.js). [camera-lists.js](src/cameras/camera-lists.js) shows the dots of the choice                                                                                                                             |
+
+Two words differ: `films` in the code are "Live videos" on the screen, and `pictures` are "Photos".
+
 - [What was decided, and why](docs/decisions.md), by topic.
 - [What comes next](PLAN.md).
 - [How it came to be](devlog/README.md), with pictures.
