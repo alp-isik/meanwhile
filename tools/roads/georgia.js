@@ -47,7 +47,7 @@ const WORDS = [
   [/\b(SR|US|I)-(\d+)([NSEW])\b/g, "$1-$2 $3"],
 ];
 
-export const nameSpotOfGeorgia = (text) => {
+const nameSpotOfGeorgia = (text) => {
   const spot = WORDS.reduce((words, [short, plain]) => words.replace(short, plain), text.trim());
   return toPlainWords(calmWords(spot).replace(/ ?\/ ?/g, " / ")).replace(/ ,/g, ",");
 };
